@@ -23,6 +23,7 @@ on:
     tags:
       - '*.*.*'
       - 'v*.*.*'
+  workflow_dispatch:
 
 jobs:
   publish:
