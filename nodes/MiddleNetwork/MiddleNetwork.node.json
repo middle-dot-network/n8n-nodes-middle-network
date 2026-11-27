@@ -1,0 +1,44 @@
+{
+	"node": "n8n-nodes-middle-network.middleNetwork",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Development", "Utility"],
+	"subcategories": {
+		"Development": ["Developer Tools"],
+		"Utility": ["Miscellaneous"]
+	},
+	"alias": [
+		"DNS",
+		"SPF",
+		"DKIM",
+		"DMARC",
+		"WHOIS",
+		"RDAP",
+		"ASN",
+		"BGP",
+		"GeoIP",
+		"Blacklist",
+		"DNSBL",
+		"Certificate Transparency",
+		"JA4",
+		"Subnet",
+		"CIDR",
+		"Network",
+		"Email Deliverability"
+	],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://middle.network/developers/#auth"
+			},
+			{
+				"url": "https://middle.network/account/api-keys/"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://middle.network/developers/"
+			}
+		]
+	}
+}

@@ -1,0 +1,66 @@
+{
+	"name": "n8n-nodes-middle-network",
+	"version": "0.1.0",
+	"description": "n8n community node for middle.network - DNS, email authentication (SPF, DKIM, DMARC, blacklists), WHOIS/RDAP, ASN, certificate transparency, and network decoders",
+	"license": "MIT",
+	"homepage": "https://middle.network/developers/",
+	"keywords": [
+		"n8n-community-node-package",
+		"middle-network",
+		"dns",
+		"spf",
+		"dkim",
+		"dmarc",
+		"whois",
+		"rdap",
+		"asn",
+		"network-tools"
+	],
+	"author": {
+		"name": "Middle Enterprises Pty Ltd",
+		"email": "hello@middle.network",
+		"url": "https://middle.network"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/middle-dot-network/n8n-nodes-middle-network.git"
+	},
+	"bugs": {
+		"url": "https://github.com/middle-dot-network/n8n-nodes-middle-network/issues"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"generate": "node scripts/generate-from-openapi.mjs",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease",
+		"scan": "npx --yes @n8n/scan-community-package ."
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/MiddleNetworkApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/MiddleNetwork/MiddleNetwork.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "^0.58.8",
+		"@types/node": "^26.6.11",
+		"eslint": "^9.29.0",
+		"prettier": "^3.10.1",
+		"release-it": "^21.1.3",
+		"typescript": "^5.9.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
