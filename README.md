@@ -63,21 +63,6 @@ npm run build      # compiles TypeScript and copies icons/codex into dist/
 npm run scan       # runs @n8n/scan-community-package
 ```
 
-To regenerate from a local checkout of `middle.network`:
-
-```bash
-node scripts/generate-from-openapi.mjs --spec ../middle.network-git/docs/openapi.json
-```
-
-## Publishing for n8n Verified Community Nodes
-
-This repository includes `.github/workflows/publish.yml`, which publishes to npm with **GitHub Actions provenance** (`npm publish --provenance --access public`) whenever a GitHub Release is published.
-
-1. Keep this repository **public** under `https://github.com/middle-dot-network/n8n-nodes-middle-network`.
-2. Configure npm Trusted Publishing (or add `NPM_TOKEN` as a repository secret).
-3. Tag and publish a GitHub Release (e.g. `v0.1.0`) so GitHub Actions builds, scans, and publishes with provenance.
-4. Submit `https://www.npmjs.com/package/n8n-nodes-middle-network` in the [n8n Creator Portal](https://creators.n8n.io/).
-
 ## License
 
 [MIT](LICENSE.md) - Middle Enterprises Pty Ltd (ABN 88 633 909 412, Australia).

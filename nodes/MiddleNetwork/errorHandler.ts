@@ -36,8 +36,8 @@ function parseBody(raw: unknown): MiddleNetworkErrorBody | null {
 }
 
 /**
- * Unwraps full responses on 2xx and turns 4xx/5xx API replies (including future 402 credit/plan
- * limits and 429 rate limits) into clear NodeApiError messages driven by the server's error payload.
+ * Unwraps full responses on 2xx and turns 4xx/5xx API replies into clear NodeApiError messages
+ * driven by the server's error payload.
  */
 export async function handleMiddleNetworkResponse(
 	this: IExecuteSingleFunctions,

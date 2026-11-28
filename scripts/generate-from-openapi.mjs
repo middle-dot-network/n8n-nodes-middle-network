@@ -4,7 +4,7 @@
  *
  * Usage:
  *   node scripts/generate-from-openapi.mjs
- *   node scripts/generate-from-openapi.mjs --spec ../middle.network-git/docs/openapi.json
+ *   node scripts/generate-from-openapi.mjs --spec ./path/to/openapi.json
  *   node scripts/generate-from-openapi.mjs --spec https://api.middle.network/v1/openapi.json
  */
 import { readFile, writeFile } from 'node:fs/promises';
