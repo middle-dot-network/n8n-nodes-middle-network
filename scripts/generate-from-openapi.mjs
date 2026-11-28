@@ -30,7 +30,7 @@ const RESOURCES = [
 	{ value: 'dns', name: 'DNS' },
 	{ value: 'email', name: 'Email' },
 	{ value: 'network', name: 'Network & Ownership' },
-	{ value: 'website', name: 'Website (Pro)' },
+	{ value: 'website', name: 'Website' },
 ];
 
 // Explicit mapping of each tool id -> { resource, name, action, multiline?, promoteFields? }.
@@ -1001,10 +1001,7 @@ async function main() {
 			route,
 			isPro,
 			cost: op['x-mn-cost'] ?? 2,
-			meta: {
-				...meta,
-				name: isPro ? `${meta.name} [Pro]` : meta.name,
-			},
+			meta,
 			schema: schema || { properties: {} },
 			description: formatDescription(descWithPlan),
 		});
@@ -1103,7 +1100,7 @@ async function main() {
 		if (proOpIds.length > 0) {
 			properties.push({
 				displayName:
-					'Paid plan required: operations tagged [Pro] send live traffic to the target and require a Pro or Team API key. All unlabelled passive DNS, email, ownership, and decoder operations are free. See <a href="https://middle.network/pricing/" target="_blank">pricing</a> and <a href="https://middle.network/developers/" target="_blank">API docs</a>.',
+					'Paid plan required: this active operation sends live traffic to the target and requires a Pro or Team API key. Passive DNS, email, ownership, and decoder operations are included on Free API keys. See <a href="https://middle.network/developers/" target="_blank">API docs &amp; plans</a>.',
 				name: `proPlanNotice_${res.value}`,
 				type: 'notice',
 				default: '',

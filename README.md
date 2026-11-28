@@ -11,14 +11,14 @@ Works in standard n8n workflows and as an **AI Agent tool** (`usableAsTool: true
 3. In n8n, add a **middle.network** node, open **Credential to connect with** -> **Create New Credential**, paste your `mn_live_...` key, and click **Save**.
 4. n8n automatically tests the key against `GET https://api.middle.network/v1/key` (0 daily quota spent) and confirms the connection.
 
-You can revoke or rotate keys anytime at [middle.network/account/api-keys](https://middle.network/account/api-keys/). Full API documentation is at [middle.network/developers](https://middle.network/developers/) and plan details are at [middle.network/pricing](https://middle.network/pricing/).
+You can revoke or rotate keys anytime at [middle.network/account/api-keys](https://middle.network/account/api-keys/). Full API documentation and plan details are at [middle.network/developers](https://middle.network/developers/).
 
 ### Free vs Pro / Team API Plans
 
-- **Free API keys** include all **44 passive operations** (unlabelled in the Operation list): DNS lookups and propagation, SPF/DKIM/DMARC/blacklist checks, DMARC report analysis (`.xml`, `.gz`, `.zip`), WHOIS/RDAP, ASN/BGP, certificate transparency, and all converters/decoders.
+- **Free API keys** include all **44 passive operations**: DNS lookups and propagation, SPF/DKIM/DMARC/blacklist checks, DMARC report analysis (`.xml`, `.gz`, `.zip`), WHOIS/RDAP, ASN/BGP, certificate transparency, and all converters/decoders.
   - 1,000 cost units per UTC day, 120 units/minute (burst 60), 4 concurrent requests.
-- **Pro / Team API keys** additionally unlock the **25 active operations tagged `[Pro]`**: live HTTP/website checks, SSL/TLS inspection, SMTP/STARTTLS and DANE tests, global uptime/geo-block checks, and ICMP/TCP ping, traceroute, MTR, MTU, and port checks.
-  - Calling a `[Pro]` operation with a Free key returns HTTP `403` with an upgrade link to [middle.network/pricing](https://middle.network/pricing/).
+- **Pro / Team API keys** additionally unlock the **25 active operations** (noted in each operation's description and inline notice): live HTTP/website checks, SSL/TLS inspection, SMTP/STARTTLS and DANE tests, global uptime/geo-block checks, and ICMP/TCP ping, traceroute, MTR, MTU, and port checks.
+  - Calling an active operation with a Free key returns HTTP `403` with a link to [middle.network/developers](https://middle.network/developers/).
 
 ## Installation
 
@@ -28,7 +28,7 @@ You can revoke or rotate keys anytime at [middle.network/account/api-keys](https
 2. Select **Install a community node**.
 3. Enter `n8n-nodes-middle-network`, accept the prompt, and click **Install**.
 
-## Operations (69 Tools Across 6 Resources: 44 Free + 25 Pro)
+## Operations (69 Tools Across 6 Resources: 44 Free + 25 Pro / Team)
 
 Every tool operation returns the consistent middle.network `ToolResult` JSON shape:
 
@@ -38,14 +38,14 @@ Every tool operation returns the consistent middle.network `ToolResult` JSON sha
 - `data`: structured raw lookup output
 - `cached`, `cachedAt`, `freshAt`, `retryIn`: present when replayed from repeat-lookup cache
 
-| Resource | Free Operations | `[Pro]` Operations |
+| Resource | Free Operations | Pro / Team Operations |
 | --- | --- | --- |
-| **Certificate & TLS** | Decode Certificate or CSR, Decode JA4 Fingerprint, Search Certificate Transparency Logs | Check HTTP/2, HTTP/3 & TLS Support `[Pro]`, Inspect SSL / TLS Certificate `[Pro]` |
+| **Certificate & TLS** | Decode Certificate or CSR, Decode JA4 Fingerprint, Search Certificate Transparency Logs | Check HTTP/2, HTTP/3 & TLS Support, Inspect SSL / TLS Certificate |
 | **Converter & Decoder** | Calculate Subnet / CIDR, Convert IP Address Format, Convert MAC to IPv6, Convert Punycode / IDN, Convert Timestamp or TTL, Encode or Decode Text, Look Up MAC Vendor, Look Up User-Agent | - |
 | **DNS** | Check DNS Health, Check DNS Propagation, Compare Authoritative vs Cached, Find Subdomains, Format Zone File, List Probe Locations, Look Up All DNS Records, Look Up Reverse DNS (PTR), Look Up Single DNS Record, Pre-Check Zone on Nameserver, Test DNS Resolver Speed, Validate DNSSEC | - |
-| **Email** | Analyse DMARC Report (`.xml`/`.gz`/`.zip` binary or XML), Analyse Email Headers, Check BIMI, Check Blacklists (DNSBL), Check Bulk Sender Compliance, Check DKIM, Check DMARC, Check MTA-STS, Check SPF, Check TLS-RPT, Generate Email Auth Record, Get Domain Email Score, Look Up MX Records | Check DANE / TLSA `[Pro]`, Test SMTP & STARTTLS `[Pro]` |
-| **Network & Ownership** | Check Domain Age & Expiry, Check Domain Availability, Look Up BGP / ASN, Look Up Bulk IPs, Look Up Domain WHOIS / RDAP, Look Up IP Geolocation, Look Up IP WHOIS / RDAP, Poll Pending ASN Parts | Check Open TCP Ports `[Pro]`, Run Domain Report `[Pro]`, Run ICMP Ping `[Pro]`, Run MTR Path Test `[Pro]`, Run TCP Ping `[Pro]`, Run TCP Traceroute `[Pro]`, Run Traceroute `[Pro]`, Test Path MTU `[Pro]` |
-| **Website (Pro)** | - | Check Bot Operator Directory `[Pro]`, Check Global Geo-Blocking `[Pro]`, Check HTTP & Timing `[Pro]`, Check Meta Tags & Broken Links `[Pro]`, Check Website Uptime `[Pro]`, Check Web Bot Auth `[Pro]`, Check robots.txt & Crawler Files `[Pro]`, Detect Website Technologies `[Pro]`, Grade Security Headers `[Pro]`, Scan for Hostile Payloads `[Pro]`, Test Website Speed & Assets `[Pro]`, Trace Redirect Chain `[Pro]`, Validate XML Sitemap `[Pro]` |
+| **Email** | Analyse DMARC Report (`.xml`/`.gz`/`.zip` binary or XML), Analyse Email Headers, Check BIMI, Check Blacklists (DNSBL), Check Bulk Sender Compliance, Check DKIM, Check DMARC, Check MTA-STS, Check SPF, Check TLS-RPT, Generate Email Auth Record, Get Domain Email Score, Look Up MX Records | Check DANE / TLSA, Test SMTP & STARTTLS |
+| **Network & Ownership** | Check Domain Age & Expiry, Check Domain Availability, Look Up BGP / ASN, Look Up Bulk IPs, Look Up Domain WHOIS / RDAP, Look Up IP Geolocation, Look Up IP WHOIS / RDAP, Poll Pending ASN Parts | Check Open TCP Ports, Run Domain Report, Run ICMP Ping, Run MTR Path Test, Run TCP Ping, Run TCP Traceroute, Run Traceroute, Test Path MTU |
+| **Website** | - | Check Bot Operator Directory, Check Global Geo-Blocking, Check HTTP & Timing, Check Meta Tags & Broken Links, Check Website Uptime, Check Web Bot Auth, Check robots.txt & Crawler Files, Detect Website Technologies, Grade Security Headers, Scan for Hostile Payloads, Test Website Speed & Assets, Trace Redirect Chain, Validate XML Sitemap |
 
 ### Workflow Highlights
 

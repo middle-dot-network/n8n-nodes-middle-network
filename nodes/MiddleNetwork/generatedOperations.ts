@@ -32,7 +32,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			},
 			{
 				"value": "website",
-				"name": "Website (Pro)"
+				"name": "Website"
 			}
 		],
 		"default": "certificate"
@@ -51,7 +51,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
-				"name": "Check HTTP/2, HTTP/3 & TLS Support [Pro]",
+				"name": "Check HTTP/2, HTTP/3 & TLS Support",
 				"value": "protocols",
 				"action": "Check HTTP/2, HTTP/3, TLS 1.3, and IPv6 support for a domain",
 				"description": "Check HTTP/2, HTTP/3 and IPv6 support. Requires a Pro or Team API key.",
@@ -108,7 +108,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Inspect SSL / TLS Certificate [Pro]",
+				"name": "Inspect SSL / TLS Certificate",
 				"value": "tls",
 				"action": "Inspect live TLS certificate chain, protocol versions, and ciphers",
 				"description": "Check the certificate, chain, expiry and TLS versions. Requires a Pro or Team API key.",
@@ -149,7 +149,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 		"default": "protocols"
 	},
 	{
-		"displayName": "Paid plan required: operations tagged [Pro] send live traffic to the target and require a Pro or Team API key. All unlabelled passive DNS, email, ownership, and decoder operations are free. See <a href=\"https://middle.network/pricing/\" target=\"_blank\">pricing</a> and <a href=\"https://middle.network/developers/\" target=\"_blank\">API docs</a>.",
+		"displayName": "Paid plan required: this active operation sends live traffic to the target and requires a Pro or Team API key. Passive DNS, email, ownership, and decoder operations are included on Free API keys. See <a href=\"https://middle.network/developers/\" target=\"_blank\">API docs &amp; plans</a>.",
 		"name": "proPlanNotice_certificate",
 		"type": "notice",
 		"default": "",
@@ -694,7 +694,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Check DANE / TLSA [Pro]",
+				"name": "Check DANE / TLSA",
 				"value": "dane",
 				"action": "Check DANE TLSA records and mail server certificate match",
 				"description": "Check TLSA records for your mail servers. Requires a Pro or Team API key.",
@@ -868,7 +868,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Test SMTP & STARTTLS [Pro]",
+				"name": "Test SMTP & STARTTLS",
 				"value": "smtp",
 				"action": "Connect to mail servers on submission ports to test banner and STARTTLS",
 				"description": "Connect to a mail server and test STARTTLS. Requires a Pro or Team API key.",
@@ -890,7 +890,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 		"default": "dmarc-reports"
 	},
 	{
-		"displayName": "Paid plan required: operations tagged [Pro] send live traffic to the target and require a Pro or Team API key. All unlabelled passive DNS, email, ownership, and decoder operations are free. See <a href=\"https://middle.network/pricing/\" target=\"_blank\">pricing</a> and <a href=\"https://middle.network/developers/\" target=\"_blank\">API docs</a>.",
+		"displayName": "Paid plan required: this active operation sends live traffic to the target and requires a Pro or Team API key. Passive DNS, email, ownership, and decoder operations are included on Free API keys. See <a href=\"https://middle.network/developers/\" target=\"_blank\">API docs &amp; plans</a>.",
 		"name": "proPlanNotice_email",
 		"type": "notice",
 		"default": "",
@@ -958,7 +958,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Check Open TCP Ports [Pro]",
+				"name": "Check Open TCP Ports",
 				"value": "port-check",
 				"action": "Check up to 10 TCP ports on a host from global probes",
 				"description": "Is a port open, closed or filtered?. Requires a Pro or Team API key.",
@@ -1091,7 +1091,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Run Domain Report [Pro]",
+				"name": "Run Domain Report",
 				"value": "domain-report",
 				"action": "Run a combined DNS, email, web, TLS, and ownership report for a domain",
 				"description": "Registration, DNS, email, web and hosting on one page. Requires a Pro or Team API key.",
@@ -1110,7 +1110,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Run ICMP Ping [Pro]",
+				"name": "Run ICMP Ping",
 				"value": "ping",
 				"action": "Run ICMP ping latency and loss tests from global VM probes",
 				"description": "Ping a host and measure round-trip time and loss. Requires a Pro or Team API key.",
@@ -1129,7 +1129,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Run MTR Path Test [Pro]",
+				"name": "Run MTR Path Test",
 				"value": "mtr",
 				"action": "Run a combined ping and traceroute (MTR) from global VM probes",
 				"description": "Traceroute plus loss and jitter at every hop. Requires a Pro or Team API key.",
@@ -1148,7 +1148,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Run TCP Ping [Pro]",
+				"name": "Run TCP Ping",
 				"value": "tcp-ping",
 				"action": "Measure TCP handshake latency to a host and port from global probes",
 				"description": "Time TCP connections to a port, even when ping is blocked. Requires a Pro or Team API key.",
@@ -1167,7 +1167,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Run TCP Traceroute [Pro]",
+				"name": "Run TCP Traceroute",
 				"value": "tcp-traceroute",
 				"action": "Trace the network path to a host over a specific TCP port",
 				"description": "Traceroute over TCP to get through firewalls. Requires a Pro or Team API key.",
@@ -1186,7 +1186,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Run Traceroute [Pro]",
+				"name": "Run Traceroute",
 				"value": "traceroute",
 				"action": "Trace the network path to a host from global VM probes",
 				"description": "Trace the path packets take to a host. Requires a Pro or Team API key.",
@@ -1205,7 +1205,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Test Path MTU [Pro]",
+				"name": "Test Path MTU",
 				"value": "mtu",
 				"action": "Measure path MTU and packet fragmentation to a host",
 				"description": "Find the largest packet that gets through. Requires a Pro or Team API key.",
@@ -1227,7 +1227,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 		"default": "domain-age"
 	},
 	{
-		"displayName": "Paid plan required: operations tagged [Pro] send live traffic to the target and require a Pro or Team API key. All unlabelled passive DNS, email, ownership, and decoder operations are free. See <a href=\"https://middle.network/pricing/\" target=\"_blank\">pricing</a> and <a href=\"https://middle.network/developers/\" target=\"_blank\">API docs</a>.",
+		"displayName": "Paid plan required: this active operation sends live traffic to the target and requires a Pro or Team API key. Passive DNS, email, ownership, and decoder operations are included on Free API keys. See <a href=\"https://middle.network/developers/\" target=\"_blank\">API docs &amp; plans</a>.",
 		"name": "proPlanNotice_network",
 		"type": "notice",
 		"default": "",
@@ -1263,7 +1263,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
-				"name": "Check Bot Operator Directory [Pro]",
+				"name": "Check Bot Operator Directory",
 				"value": "bot-operator",
 				"action": "Inspect a domain Web Bot Auth signing key directory",
 				"description": "Does this domain run a Cloudflare-verified bot, and is its key directory healthy?. Requires a Pro or Team API key.",
@@ -1282,7 +1282,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Check Global Geo-Blocking [Pro]",
+				"name": "Check Global Geo-Blocking",
 				"value": "geoblock",
 				"action": "Check whether a URL is geo-blocked or behaves differently across regions",
 				"description": "See which countries can open a URL and which are blocked. Requires a Pro or Team API key.",
@@ -1301,7 +1301,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Check HTTP & Timing [Pro]",
+				"name": "Check HTTP & Timing",
 				"value": "http",
 				"action": "Load a URL from global probes and inspect status, headers, and timing",
 				"description": "Load a URL and break down DNS, connect, TLS and first byte. Requires a Pro or Team API key.",
@@ -1320,7 +1320,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Check Meta Tags & Broken Links [Pro]",
+				"name": "Check Meta Tags & Broken Links",
 				"value": "meta-links",
 				"action": "Inspect HTML meta tags, Open Graph tags, and broken links on a page",
 				"description": "Preview search and social cards, find broken links. Requires a Pro or Team API key.",
@@ -1339,7 +1339,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Check robots.txt & Crawler Files [Pro]",
+				"name": "Check robots.txt & Crawler Files",
 				"value": "crawler-files",
 				"action": "Inspect robots.txt, llms.txt, security.txt, and AI bot rules",
 				"description": "Check robots.txt, sitemap, llms.txt and security.txt. Requires a Pro or Team API key.",
@@ -1358,7 +1358,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Check Web Bot Auth [Pro]",
+				"name": "Check Web Bot Auth",
 				"value": "web-bot-auth",
 				"action": "Test how a URL handles signed RFC 9421 Web Bot Auth requests",
 				"description": "Check a bot's signed key directory, or test a signed request. Requires a Pro or Team API key.",
@@ -1377,7 +1377,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Check Website Uptime [Pro]",
+				"name": "Check Website Uptime",
 				"value": "is-it-down",
 				"action": "Check whether a website is up or down across global probe locations",
 				"description": "Is a website down for everyone or just you?. Requires a Pro or Team API key.",
@@ -1396,7 +1396,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Detect Website Technologies [Pro]",
+				"name": "Detect Website Technologies",
 				"value": "tech-detect",
 				"action": "Detect CMS, frameworks, CDN, analytics, and server stack on a URL",
 				"description": "Identify technologies visible in a page, its response headers and public DNS. Requires a Pro or Team API key.",
@@ -1415,7 +1415,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Grade Security Headers [Pro]",
+				"name": "Grade Security Headers",
 				"value": "security-headers",
 				"action": "Check HSTS, CSP, X-Frame-Options, and other HTTP security headers",
 				"description": "Grade a site's security headers from A to F. Requires a Pro or Team API key.",
@@ -1434,7 +1434,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Scan for Hostile Payloads [Pro]",
+				"name": "Scan for Hostile Payloads",
 				"value": "hostile-check",
 				"action": "Scan a URL for injection payloads, hidden iframes, or forced downloads",
 				"description": "Check if a website sends back attack code such as Log4Shell or script injection. Requires a Pro or Team API key.",
@@ -1453,7 +1453,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Test Website Speed & Assets [Pro]",
+				"name": "Test Website Speed & Assets",
 				"value": "web-speed",
 				"action": "Measure TTFB, compression, and heaviest sampled assets on a URL",
 				"description": "Time a page load and weigh its assets. Requires a Pro or Team API key.",
@@ -1472,7 +1472,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Trace Redirect Chain [Pro]",
+				"name": "Trace Redirect Chain",
 				"value": "redirects",
 				"action": "Trace HTTP redirect hops and detect loops for a URL",
 				"description": "Trace every redirect from first URL to final page. Requires a Pro or Team API key.",
@@ -1491,7 +1491,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Validate XML Sitemap [Pro]",
+				"name": "Validate XML Sitemap",
 				"value": "sitemap",
 				"action": "Fetch and validate a website XML sitemap and sitemap index",
 				"description": "Validate a sitemap, follow its index and spot risks. Requires a Pro or Team API key.",
@@ -1513,7 +1513,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 		"default": "bot-operator"
 	},
 	{
-		"displayName": "Paid plan required: operations tagged [Pro] send live traffic to the target and require a Pro or Team API key. All unlabelled passive DNS, email, ownership, and decoder operations are free. See <a href=\"https://middle.network/pricing/\" target=\"_blank\">pricing</a> and <a href=\"https://middle.network/developers/\" target=\"_blank\">API docs</a>.",
+		"displayName": "Paid plan required: this active operation sends live traffic to the target and requires a Pro or Team API key. Passive DNS, email, ownership, and decoder operations are included on Free API keys. See <a href=\"https://middle.network/developers/\" target=\"_blank\">API docs &amp; plans</a>.",
 		"name": "proPlanNotice_website",
 		"type": "notice",
 		"default": "",

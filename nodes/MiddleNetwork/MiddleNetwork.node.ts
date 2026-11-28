@@ -41,7 +41,7 @@ export class MiddleNetwork implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Run DNS, email authentication (SPF, DKIM, DMARC, blacklists), WHOIS/RDAP, ASN, certificate, decoder, and Pro website/network probe checks',
+			'Run DNS, email authentication (SPF, DKIM, DMARC, blacklists), WHOIS/RDAP, ASN, certificate, decoder, and website/network probe checks',
 		defaults: {
 			name: 'middle.network',
 		},
