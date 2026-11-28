@@ -15,7 +15,7 @@ You can revoke or rotate keys anytime at [middle.network/account/api-keys](https
 
 ### Free API Key Limits
 
-- **3,000 cost units per UTC day** (resets at midnight UTC)
+- **1,000 cost units per UTC day** (resets at midnight UTC)
 - **120 cost units per minute** (burst up to 60)
 - **4 concurrent requests** per key
 - Converters/decoders cost 1 unit, standard lookups cost 2, global probe checks cost 3, and bulk IP lookups cost 8.

@@ -1,6 +1,7 @@
 // Auto-generated from middle.network OpenAPI spec (0.1.0) - 44 operations.
 // Regenerate with: npm run generate
 import type { INodeProperties } from 'n8n-workflow';
+import { handleMiddleNetworkResponse } from './errorHandler';
 
 export const middleNetworkProperties: INodeProperties[] = [
 	{
@@ -53,7 +54,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/cert-decoder"
+						"url": "/v1/tools/cert-decoder",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -65,7 +73,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/ja4"
+						"url": "/v1/tools/ja4",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -77,7 +92,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/ct-logs"
+						"url": "/v1/tools/ct-logs",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			}
@@ -105,7 +127,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/subnet"
+						"url": "/v1/tools/subnet",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -117,7 +146,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/ip-convert"
+						"url": "/v1/tools/ip-convert",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -129,7 +165,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/mac-ipv6"
+						"url": "/v1/tools/mac-ipv6",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -141,7 +184,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/punycode"
+						"url": "/v1/tools/punycode",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -153,7 +203,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/time-convert"
+						"url": "/v1/tools/time-convert",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -165,7 +222,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/encoders"
+						"url": "/v1/tools/encoders",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -177,7 +241,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/mac-vendor"
+						"url": "/v1/tools/mac-vendor",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -189,7 +260,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/user-agent"
+						"url": "/v1/tools/user-agent",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			}
@@ -217,7 +295,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/dns-health"
+						"url": "/v1/tools/dns-health",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -229,7 +314,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/dns-propagation"
+						"url": "/v1/tools/dns-propagation",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -241,7 +333,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/dns-auth-vs-cache"
+						"url": "/v1/tools/dns-auth-vs-cache",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -253,7 +352,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/subdomains"
+						"url": "/v1/tools/subdomains",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -265,7 +371,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/zone-format"
+						"url": "/v1/tools/zone-format",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -277,7 +390,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/dns-lookup"
+						"url": "/v1/tools/dns-lookup",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -289,7 +409,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/reverse-dns"
+						"url": "/v1/tools/reverse-dns",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -301,7 +428,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/dns-record"
+						"url": "/v1/tools/dns-record",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -313,7 +447,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/zone-precheck"
+						"url": "/v1/tools/zone-precheck",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -325,7 +466,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/dns-speed"
+						"url": "/v1/tools/dns-speed",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -337,7 +485,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/dnssec"
+						"url": "/v1/tools/dnssec",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			}
@@ -365,7 +520,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/dmarc-reports"
+						"url": "/v1/tools/dmarc-reports",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -377,7 +539,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/email-headers"
+						"url": "/v1/tools/email-headers",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -389,7 +558,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/bimi"
+						"url": "/v1/tools/bimi",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -401,7 +577,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/blacklist"
+						"url": "/v1/tools/blacklist",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -413,7 +596,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/bulk-sender"
+						"url": "/v1/tools/bulk-sender",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -425,7 +615,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/dkim"
+						"url": "/v1/tools/dkim",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -437,7 +634,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/dmarc"
+						"url": "/v1/tools/dmarc",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -449,7 +653,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/mta-sts"
+						"url": "/v1/tools/mta-sts",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -461,7 +672,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/spf"
+						"url": "/v1/tools/spf",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -473,7 +691,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/tls-rpt"
+						"url": "/v1/tools/tls-rpt",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -486,9 +711,16 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"request": {
 						"method": "POST",
 						"url": "/v1/tools/email-generators",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true,
 						"body": {
 							"input": {}
 						}
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -500,7 +732,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/email-score"
+						"url": "/v1/tools/email-score",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -512,7 +751,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/mx"
+						"url": "/v1/tools/mx",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			}
@@ -540,7 +786,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/domain-age"
+						"url": "/v1/tools/domain-age",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -552,7 +805,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/domain-available"
+						"url": "/v1/tools/domain-available",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -565,9 +825,16 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"request": {
 						"method": "POST",
 						"url": "/v1/tools/my-ip",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true,
 						"body": {
 							"input": {}
 						}
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -579,7 +846,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/asn"
+						"url": "/v1/tools/asn",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -591,7 +865,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/bulk-ip"
+						"url": "/v1/tools/bulk-ip",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -603,7 +884,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/whois"
+						"url": "/v1/tools/whois",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -615,7 +903,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/geoip"
+						"url": "/v1/tools/geoip",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -627,7 +922,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/whois-ip"
+						"url": "/v1/tools/whois-ip",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			},
@@ -639,7 +941,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"routing": {
 					"request": {
 						"method": "POST",
-						"url": "/v1/tools/reverse-ip"
+						"url": "/v1/tools/reverse-ip",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
 					}
 				}
 			}

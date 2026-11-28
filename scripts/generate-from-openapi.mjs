@@ -599,7 +599,12 @@ async function main() {
 					request: {
 						method: 'POST',
 						url: t.route,
+						returnFullResponse: true,
+						ignoreHttpStatusErrors: true,
 						...(!hasRequired ? { body: { input: {} } } : {}),
+					},
+					output: {
+						postReceive: ['__HANDLE_RESPONSE__'],
 					},
 				},
 			};
@@ -667,11 +672,16 @@ async function main() {
 	properties.push(...fieldProperties);
 
 	const totalOps = Object.values(toolsByResource).reduce((n, list) => n + list.length, 0);
+	const serialized = JSON.stringify(properties, null, '\t').replace(
+		/"__HANDLE_RESPONSE__"/g,
+		'handleMiddleNetworkResponse',
+	);
 	const output = `// Auto-generated from middle.network OpenAPI spec (${spec.info?.version || '0.1.0'}) - ${totalOps} operations.
 // Regenerate with: npm run generate
 import type { INodeProperties } from 'n8n-workflow';
+import { handleMiddleNetworkResponse } from './errorHandler';
 
-export const middleNetworkProperties: INodeProperties[] = ${JSON.stringify(properties, null, '\t')};
+export const middleNetworkProperties: INodeProperties[] = ${serialized};
 `;
 
 	await writeFile(OUT_FILE, output, 'utf8');

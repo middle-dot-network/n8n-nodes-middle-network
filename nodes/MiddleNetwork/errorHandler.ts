@@ -1,0 +1,122 @@
+import {
+	NodeApiError,
+	type IDataObject,
+	type IExecuteSingleFunctions,
+	type IN8nHttpFullResponse,
+	type INodeExecutionData,
+	type JsonObject,
+} from 'n8n-workflow';
+
+interface MiddleNetworkErrorBody {
+	error?: string;
+	hint?: string;
+	upgradeUrl?: string;
+	errors?: Array<{ path?: string; message?: string }>;
+}
+
+const STATUS_MESSAGES: Record<number, string> = {
+	400: 'Invalid input parameters',
+	401: 'Invalid or revoked middle.network API key',
+	402: 'Quota or credits required',
+	403: 'Access denied by middle.network API',
+	429: 'middle.network rate limit reached',
+};
+
+function parseBody(raw: unknown): MiddleNetworkErrorBody | null {
+	if (!raw) return null;
+	if (typeof raw === 'string') {
+		try {
+			const parsed = JSON.parse(raw);
+			return parsed && typeof parsed === 'object' ? (parsed as MiddleNetworkErrorBody) : null;
+		} catch {
+			return null;
+		}
+	}
+	return typeof raw === 'object' ? (raw as MiddleNetworkErrorBody) : null;
+}
+
+/**
+ * Unwraps full responses on 2xx and turns 4xx/5xx API replies (including future 402 credit/plan
+ * limits and 429 rate limits) into clear NodeApiError messages driven by the server's error payload.
+ */
+export async function handleMiddleNetworkResponse(
+	this: IExecuteSingleFunctions,
+	items: INodeExecutionData[],
+	response: IN8nHttpFullResponse,
+): Promise<INodeExecutionData[]> {
+	const statusCode = response.statusCode ?? 200;
+
+	if (statusCode >= 400) {
+		const body = parseBody(response.body);
+		const headers = (response.headers || {}) as Record<string, unknown>;
+		const retryAfter = headers['retry-after'] ?? headers['ratelimit-reset'];
+
+		const parts: string[] = [];
+		if (body?.error) {
+			parts.push(body.error);
+		} else if (typeof response.body === 'string' && response.body.trim()) {
+			parts.push(response.body.trim().slice(0, 300));
+		}
+
+		if (Array.isArray(body?.errors) && body.errors.length > 0) {
+			const details = body.errors
+				.map((e) => (e.path ? `${e.path}: ${e.message || 'invalid'}` : e.message || 'invalid'))
+				.join('; ');
+			if (details && !parts.includes(details)) {
+				parts.push(details);
+			}
+		}
+
+		if (body?.hint) {
+			parts.push(body.hint);
+		}
+		if (body?.upgradeUrl) {
+			parts.push(`Manage plan or limits: ${body.upgradeUrl}`);
+		}
+		if (statusCode === 429 && retryAfter != null && String(retryAfter).trim() !== '') {
+			parts.push(`Try again in ${String(retryAfter).trim()} seconds.`);
+		}
+
+		const message =
+			STATUS_MESSAGES[statusCode] ||
+			(statusCode >= 500
+				? 'middle.network API temporarily unavailable'
+				: `middle.network API returned HTTP ${statusCode}`);
+
+		const description = parts.join(' ') || `HTTP ${statusCode} ${response.statusMessage || ''}`.trim();
+
+		throw new NodeApiError(
+			this.getNode(),
+			{
+				statusCode,
+				body: response.body as JsonObject,
+			} as JsonObject,
+			{
+				message,
+				description,
+				httpCode: String(statusCode),
+			},
+		);
+	}
+
+	const payload = response.body;
+	const pairedItem = items[0]?.pairedItem;
+
+	if (Array.isArray(payload)) {
+		return payload.map((entry) => ({
+			json: (entry && typeof entry === 'object' ? entry : { value: entry }) as IDataObject,
+			...(pairedItem !== undefined ? { pairedItem } : {}),
+		}));
+	}
+
+	const json = (
+		payload && typeof payload === 'object' ? payload : { value: payload }
+	) as IDataObject;
+
+	return [
+		{
+			json,
+			...(pairedItem !== undefined ? { pairedItem } : {}),
+		},
+	];
+}
