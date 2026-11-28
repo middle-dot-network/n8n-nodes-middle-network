@@ -3,10 +3,6 @@
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
 	"categories": ["Development", "Utility"],
-	"subcategories": {
-		"Development": ["Developer Tools"],
-		"Utility": ["Miscellaneous"]
-	},
 	"alias": [
 		"DNS",
 		"SPF",

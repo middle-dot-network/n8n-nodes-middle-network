@@ -2,6 +2,10 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.1.1 (2026-11-28)
+
+- Removed unsupported `subcategories` field from `nodes/MiddleNetwork/MiddleNetwork.node.json` per n8n Creator Portal review
+
 ## 0.1.0 (2026-11-27)
 
 - Initial release of `n8n-nodes-middle-network`
