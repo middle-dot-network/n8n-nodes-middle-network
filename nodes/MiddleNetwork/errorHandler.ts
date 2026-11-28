@@ -9,8 +9,13 @@ import {
 
 interface MiddleNetworkErrorBody {
 	error?: string;
+	why?: string;
 	hint?: string;
 	upgradeUrl?: string;
+	suggest?: string[];
+	status?: string;
+	summary?: { plain?: string; tech?: string };
+	data?: { failure?: { label?: string; next?: string } };
 	errors?: Array<{ path?: string; message?: string }>;
 }
 
@@ -19,6 +24,7 @@ const STATUS_MESSAGES: Record<number, string> = {
 	401: 'Invalid or revoked middle.network API key',
 	402: 'Quota or credits required',
 	403: 'Access denied by middle.network API',
+	413: 'Input payload too large',
 	429: 'middle.network rate limit reached',
 };
 
@@ -52,8 +58,11 @@ export async function handleMiddleNetworkResponse(
 		const retryAfter = headers['retry-after'] ?? headers['ratelimit-reset'];
 
 		const parts: string[] = [];
+		const toolSummary = body?.summary?.plain || body?.summary?.tech;
 		if (body?.error) {
 			parts.push(body.error);
+		} else if (toolSummary) {
+			parts.push(toolSummary);
 		} else if (typeof response.body === 'string' && response.body.trim()) {
 			parts.push(response.body.trim().slice(0, 300));
 		}
@@ -67,8 +76,19 @@ export async function handleMiddleNetworkResponse(
 			}
 		}
 
+		if (body?.why && !parts.some((p) => p.includes(body.why!))) {
+			parts.push(body.why);
+		}
+		if (Array.isArray(body?.suggest) && body.suggest.length > 0) {
+			const joined = body.suggest.join(', ');
+			if (!parts.some((p) => p.includes(body.suggest![0]))) {
+				parts.push(`Suggestions: ${joined}`);
+			}
+		}
 		if (body?.hint) {
 			parts.push(body.hint);
+		} else if (body?.data?.failure?.next) {
+			parts.push(body.data.failure.next);
 		}
 		if (body?.upgradeUrl) {
 			parts.push(`Manage plan or limits: ${body.upgradeUrl}`);
@@ -77,7 +97,9 @@ export async function handleMiddleNetworkResponse(
 			parts.push(`Try again in ${String(retryAfter).trim()} seconds.`);
 		}
 
+		const failureLabel = body?.status === 'error' ? body?.data?.failure?.label : undefined;
 		const message =
+			(statusCode === 400 && failureLabel) ||
 			STATUS_MESSAGES[statusCode] ||
 			(statusCode >= 500
 				? 'middle.network API temporarily unavailable'

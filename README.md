@@ -41,11 +41,11 @@ Every operation returns the consistent middle.network `ToolResult` JSON shape:
 | --- | --- |
 | **Certificate & TLS** | Decode Certificate or CSR, Decode JA4 Fingerprint, Search Certificate Transparency Logs |
 | **Converter & Decoder** | Calculate Subnet / CIDR, Convert IP Address Format, Convert MAC to IPv6, Convert Punycode / IDN, Convert Timestamp or TTL, Encode or Decode Text, Look Up MAC Vendor, Look Up User-Agent |
-| **DNS** | Check DNS Health, Check DNS Propagation, Compare Authoritative vs Cached, Find Subdomains, Format Zone File, Look Up All DNS Records, Look Up Reverse DNS (PTR), Look Up Single DNS Record, Pre-Check Zone on Nameserver, Test DNS Resolver Speed, Validate DNSSEC |
+| **DNS** | Check DNS Health, Check DNS Propagation, Compare Authoritative vs Cached, Find Subdomains, Format Zone File, List Probe Locations, Look Up All DNS Records, Look Up Reverse DNS (PTR), Look Up Single DNS Record, Pre-Check Zone on Nameserver, Test DNS Resolver Speed, Validate DNSSEC |
 | **Email** | Analyse DMARC Report XML, Analyse Email Headers, Check BIMI, Check Blacklists (DNSBL), Check Bulk Sender Compliance, Check DKIM, Check DMARC, Check MTA-STS, Check SPF, Check TLS-RPT, Generate Email Auth Record, Get Domain Email Score, Look Up MX Records |
-| **Network & Ownership** | Check Domain Age & Expiry, Check Domain Availability, Get Caller IP & ISP, Look Up BGP / ASN, Look Up Bulk IPs, Look Up Domain WHOIS / RDAP, Look Up IP Geolocation, Look Up IP WHOIS / RDAP, Look Up Reverse IP |
+| **Network & Ownership** | Check Domain Age & Expiry, Check Domain Availability, Look Up BGP / ASN, Look Up Bulk IPs, Look Up Domain WHOIS / RDAP, Look Up IP Geolocation, Look Up IP WHOIS / RDAP, Poll Pending ASN Parts |
 
-Active probe tools that send direct traffic to a target (ping, traceroute, port checks, live HTTP/TLS/SMTP probes, and full health check) are currently website-only and are intentionally excluded so workflows never hit `403` errors.
+Active probe tools that send direct traffic to a target (ping, traceroute, port checks, live HTTP/TLS/SMTP probes, and full health check) are currently website-only and are intentionally excluded so workflows never hit `403` errors. Browser-session or redundant tools (`browser-net`, `dns-leak`, `my-ip`, `reverse-ip`) are also excluded.
 
 ## Using with n8n AI Agents
 
