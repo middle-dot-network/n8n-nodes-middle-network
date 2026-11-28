@@ -2,6 +2,16 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.2.0 (2026-11-28)
+
+- Added live **Probe Region Names or IDs** multi-select dropdown (`getProbeRegions` backed by `GET /v1/probes`) on all global DNS operations
+- Upgraded **Analyse DMARC Report** to accept n8n binary attachments directly (`.xml`, `.gz`, `.xml.gz`, and `.zip` from Gmail, IMAP, or Read Binary File nodes), base64 file strings, or raw XML text
+- Upgraded **Generate Email Auth Record** with conditional typed fields per record type (`SPF`, `DMARC`, `DKIM`, `BIMI`, `MTA-STS`) and a DKIM security notice (private keys are never generated on middle.network servers)
+- Added **List Probe Locations** (`GET /v1/probes`) and **Poll Pending ASN Parts** (`GET /v1/asn/parts`) workflow helper operations
+- Added optional `timezone` parameter to **Convert Timestamp or TTL** (UTC by default, formatted alongside local time zone when provided)
+- Improved structured API error handling (`NodeApiError`) for `ToolResult` HTTP `400` responses (`summary.plain`, `data.failure.label`, `why`, `suggest`) and HTTP `413` payload limits
+- Fixed optional DNS resolver defaults (`Cloudflare` and `Authoritative Nameserver`) and removed non-workflow tools (`my-ip`, `reverse-ip`)
+
 ## 0.1.3 (2026-11-28)
 
 - Cleaned up `README.md` by removing internal publishing instructions and local repo path examples

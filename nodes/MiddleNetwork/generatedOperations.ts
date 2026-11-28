@@ -1,7 +1,7 @@
 // Auto-generated from middle.network OpenAPI spec (0.1.0) - 44 operations.
 // Regenerate with: npm run generate
 import type { INodeProperties } from 'n8n-workflow';
-import { handleMiddleNetworkResponse } from './errorHandler';
+import { handleMiddleNetworkResponse, prepareDmarcReportRequest } from './errorHandler';
 
 export const middleNetworkProperties: INodeProperties[] = [
 	{
@@ -236,7 +236,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Look Up MAC Vendor",
 				"value": "mac-vendor",
-				"action": "Look up the hardware vendor for a MAC address",
+				"action": "Look up the IEEE OUI hardware vendor, country, and category for a MAC address",
 				"description": "Which company made a network card?",
 				"routing": {
 					"request": {
@@ -532,16 +532,24 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
-				"name": "Analyse DMARC Report XML",
+				"name": "Analyse DMARC Report",
 				"value": "dmarc-reports",
-				"action": "Parse and analyse an aggregate DMARC XML report",
-				"description": "Read a DMARC aggregate report in plain English",
+				"action": "Analyse a DMARC aggregate report (.xml, .gz, .zip, or pasted XML)",
+				"description": "Upload .xml, .gz or .zip DMARC reports, or paste XML",
 				"routing": {
 					"request": {
 						"method": "POST",
 						"url": "/v1/tools/dmarc-reports",
 						"returnFullResponse": true,
-						"ignoreHttpStatusErrors": true
+						"ignoreHttpStatusErrors": true,
+						"body": {
+							"input": {}
+						}
+					},
+					"send": {
+						"preSend": [
+							prepareDmarcReportRequest
+						]
 					},
 					"output": {
 						"postReceive": [
@@ -724,7 +732,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Generate Email Auth Record",
 				"value": "email-generators",
-				"action": "Generate an SPF, DMARC, DKIM, BIMI, or MTA-STS record",
+				"action": "Generate an SPF, DMARC, DKIM, BIMI, or MTA-STS DNS record",
 				"description": "Build SPF, DMARC, DKIM, BIMI and MTA-STS records",
 				"routing": {
 					"request": {
@@ -1436,17 +1444,19 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
-				"displayName": "Probe Regions",
+				"displayName": "Probe Region Names or IDs",
 				"name": "regions",
-				"type": "string",
-				"default": "",
-				"placeholder": "au-east, us-east, @EU",
-				"description": "Probe locations to test from: ids or cities from GET /v1/probes, or [\"all\"]. Leave out for the default set. Comma-separated list.",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
 				"routing": {
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{$value.length ? $value : undefined}}"
 					}
 				}
 			},
@@ -1646,17 +1656,19 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
-				"displayName": "Probe Regions",
+				"displayName": "Probe Region Names or IDs",
 				"name": "regions",
-				"type": "string",
-				"default": "",
-				"placeholder": "au-east, us-east, @EU",
-				"description": "Probe locations to test from: ids or cities from GET /v1/probes, or [\"all\"]. Leave out for the default set. Comma-separated list.",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
 				"routing": {
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{$value.length ? $value : undefined}}"
 					}
 				}
 			},
@@ -2513,17 +2525,19 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
-				"displayName": "Probe Regions",
+				"displayName": "Probe Region Names or IDs",
 				"name": "regions",
-				"type": "string",
-				"default": "",
-				"placeholder": "au-east, us-east, @EU",
-				"description": "Probe locations to test from: ids or cities from GET /v1/probes, or [\"all\"]. Leave out for the default set. Comma-separated list.",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
 				"routing": {
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{$value.length ? $value : undefined}}"
 					}
 				}
 			},
@@ -2639,8 +2653,10 @@ export const middleNetworkProperties: INodeProperties[] = [
 		}
 	},
 	{
-		"displayName": "Text",
-		"name": "text",
+		"displayName": "Input Mode",
+		"name": "dmarcInputMode",
+		"type": "options",
+		"noDataExpression": true,
 		"displayOptions": {
 			"show": {
 				"resource": [
@@ -2651,20 +2667,117 @@ export const middleNetworkProperties: INodeProperties[] = [
 				]
 			}
 		},
-		"required": true,
+		"options": [
+			{
+				"name": "Base64 File String",
+				"value": "base64",
+				"description": "Pass a base64-encoded .xml, .gz, .xml.gz, or .zip report string"
+			},
+			{
+				"name": "Binary File (.xml, .gz, .zip)",
+				"value": "binary",
+				"description": "Read an attached DMARC report directly from a binary field (such as Gmail or IMAP)"
+			},
+			{
+				"name": "Raw XML Text",
+				"value": "text",
+				"description": "Paste or pass uncompressed RFC 7489 DMARC XML text"
+			}
+		],
+		"default": "binary",
+		"description": "How the DMARC aggregate report is provided"
+	},
+	{
+		"displayName": "Input Binary Field",
+		"name": "binaryPropertyName",
 		"type": "string",
+		"required": true,
+		"default": "data",
+		"placeholder": "attachment_0",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"dmarc-reports"
+				],
+				"dmarcInputMode": [
+					"binary"
+				]
+			}
+		},
+		"description": "Name of the binary property containing the .xml, .gz, .xml.gz, or .zip DMARC attachment (max 1 MB)"
+	},
+	{
+		"displayName": "DMARC XML",
+		"name": "text",
+		"type": "string",
+		"required": true,
 		"typeOptions": {
-			"rows": 5
+			"rows": 6
 		},
 		"default": "",
-		"placeholder": "<?xml version=\"1.0\"?><feedback><report_metadata><org_name>google.com</org_name><",
-		"description": "One DMARC aggregate report (the uncompressed XML from the .xml, .zip or .gz file)",
-		"routing": {
-			"send": {
-				"type": "body",
-				"property": "input.text"
+		"placeholder": "<?xml version=\"1.0\"?><feedback>...</feedback>",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"dmarc-reports"
+				],
+				"dmarcInputMode": [
+					"text"
+				]
 			}
-		}
+		},
+		"description": "Uncompressed RFC 7489 DMARC aggregate report XML starting with <feedback>"
+	},
+	{
+		"displayName": "Base64 File",
+		"name": "file",
+		"type": "string",
+		"required": true,
+		"typeOptions": {
+			"rows": 4
+		},
+		"default": "",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"dmarc-reports"
+				],
+				"dmarcInputMode": [
+					"base64"
+				]
+			}
+		},
+		"description": "Base64-encoded .xml, .gz, .xml.gz, or .zip DMARC report file (max 1 MB)"
+	},
+	{
+		"displayName": "Filename",
+		"name": "filename",
+		"type": "string",
+		"default": "",
+		"placeholder": "google.com!example.com!1700000000!1700086400.xml.gz",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"dmarc-reports"
+				],
+				"dmarcInputMode": [
+					"base64"
+				]
+			}
+		},
+		"description": "Optional original filename for display metadata"
 	},
 	{
 		"displayName": "Text",
@@ -2975,6 +3088,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				]
 			}
 		},
+		"required": true,
 		"type": "options",
 		"options": [
 			{
@@ -2999,7 +3113,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			}
 		],
 		"default": "spf",
-		"description": "Which record to build",
+		"description": "Which email authentication DNS record to build",
 		"routing": {
 			"send": {
 				"type": "body",
@@ -3033,8 +3147,627 @@ export const middleNetworkProperties: INodeProperties[] = [
 		}
 	},
 	{
-		"displayName": "Text",
-		"name": "text",
+		"displayName": "Private keys are never generated on middle.network servers. Paste an existing public key to format the TXT record, or leave Public Key blank for OpenSSL instructions. For local browser key generation, use <a href=\"https://middle.network/email-authentication/spf-dmarc-generator/\" target=\"_blank\">middle.network</a>.",
+		"name": "dkimKeyNotice",
+		"type": "notice",
+		"default": "",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dkim"
+				]
+			}
+		}
+	},
+	{
+		"displayName": "Authorised Senders",
+		"name": "senders",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"spf"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"placeholder": "include:_spf.google.com, ip4:192.0.2.10",
+		"description": "SPF: authorised senders (include:_spf.google.com, ip4:192.0.2.1, mx, a, or a bare domain). Comma-separated list.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.senders",
+				"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "SPF All Policy",
+		"name": "spfPolicy",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"spf"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "Hard Fail (-all)",
+				"value": "-all"
+			},
+			{
+				"name": "Neutral (?all)",
+				"value": "?all"
+			},
+			{
+				"name": "Pass All (+all, unsafe)",
+				"value": "+all"
+			},
+			{
+				"name": "Soft Fail (~all)",
+				"value": "~all"
+			}
+		],
+		"default": "-all",
+		"description": "SPF: all-mechanism qualifier (-all hard fail, ~all soft fail, ?all neutral, +all pass)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.spfPolicy"
+			}
+		}
+	},
+	{
+		"displayName": "Domain Policy (p=)",
+		"name": "policy",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "None",
+				"value": "none"
+			},
+			{
+				"name": "Quarantine",
+				"value": "quarantine"
+			},
+			{
+				"name": "Reject",
+				"value": "reject"
+			}
+		],
+		"default": "none",
+		"description": "DMARC: policy for messages failing authentication (p=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.policy"
+			}
+		}
+	},
+	{
+		"displayName": "Aggregate Reports (rua=)",
+		"name": "rua",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"description": "DMARC: aggregate report recipient email or mailto: URI (rua=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.rua",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "Subdomain Policy (sp=)",
+		"name": "subdomainPolicy",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "None",
+				"value": "none"
+			},
+			{
+				"name": "Quarantine",
+				"value": "quarantine"
+			},
+			{
+				"name": "Reject",
+				"value": "reject"
+			}
+		],
+		"default": "none",
+		"description": "DMARC: optional policy override for subdomains (sp=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.subdomainPolicy"
+			}
+		}
+	},
+	{
+		"displayName": "Percentage (pct=)",
+		"name": "pct",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "number",
+		"default": 1,
+		"typeOptions": {
+			"minValue": 1,
+			"maxValue": 100
+		},
+		"description": "DMARC: percentage of failing messages to apply the policy to (pct=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.pct"
+			}
+		}
+	},
+	{
+		"displayName": "DKIM Alignment (adkim=)",
+		"name": "adkim",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "Relaxed (r)",
+				"value": "r"
+			},
+			{
+				"name": "Strict (s)",
+				"value": "s"
+			}
+		],
+		"default": "r",
+		"description": "DMARC: DKIM alignment mode: r (relaxed) or s (strict)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.adkim"
+			}
+		}
+	},
+	{
+		"displayName": "SPF Alignment (aspf=)",
+		"name": "aspf",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "Relaxed (r)",
+				"value": "r"
+			},
+			{
+				"name": "Strict (s)",
+				"value": "s"
+			}
+		],
+		"default": "r",
+		"description": "DMARC: SPF alignment mode: r (relaxed) or s (strict)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.aspf"
+			}
+		}
+	},
+	{
+		"displayName": "Forensic Reports (ruf=)",
+		"name": "ruf",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"description": "DMARC: optional forensic/failure report email or mailto: URI (ruf=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.ruf",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "Failure Options (fo=)",
+		"name": "fo",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "All Mechanisms Failed (0)",
+				"value": "0"
+			},
+			{
+				"name": "Any Mechanism Failed (1)",
+				"value": "1"
+			},
+			{
+				"name": "DKIM Failed (d)",
+				"value": "d"
+			},
+			{
+				"name": "Strict (s)",
+				"value": "s"
+			}
+		],
+		"default": "0",
+		"description": "DMARC: failure reporting trigger (fo=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.fo"
+			}
+		}
+	},
+	{
+		"displayName": "DKIM Selector",
+		"name": "selector",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dkim"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"description": "DKIM: selector name (for example s1 or mail2026). Defaults to mn1.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.selector",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "DKIM Algorithm (k=)",
+		"name": "keyType",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dkim"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "Ed25519",
+				"value": "ed25519"
+			},
+			{
+				"name": "RSA",
+				"value": "rsa"
+			}
+		],
+		"default": "rsa",
+		"description": "DKIM: key algorithm (k=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.keyType"
+			}
+		}
+	},
+	{
+		"displayName": "Public Key (PEM or Base64)",
+		"name": "publicKey",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dkim"
+				]
+			}
+		},
+		"type": "string",
+		"typeOptions": {
+			"rows": 5
+		},
+		"default": "",
+		"description": "DKIM: optional public key (PEM SPKI or base64) to format into v=DKIM1; k=...; p=... Never send a private key.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.publicKey",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "SVG Logo URL (l=)",
+		"name": "logoUrl",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"bimi"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"description": "BIMI: HTTPS URL to your SVG Tiny PS logo (l=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.logoUrl",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "VMC / CMC Certificate URL (a=)",
+		"name": "vmcUrl",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"bimi"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"description": "BIMI: optional HTTPS URL to your VMC or CMC PEM certificate (a=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.vmcUrl",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "Authorised MX Hosts",
+		"name": "mxHosts",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"mta-sts"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"placeholder": "*.mail.protection.outlook.com, aspmx.l.google.com",
+		"description": "MTA-STS: authorised MX hostnames or wildcards (for example *.mail.protection.outlook.com). Leave out to read live MX records. Comma-separated list.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.mxHosts",
+				"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "MTA-STS Mode",
+		"name": "stsMode",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"mta-sts"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "Enforce",
+				"value": "enforce"
+			},
+			{
+				"name": "None",
+				"value": "none"
+			},
+			{
+				"name": "Testing",
+				"value": "testing"
+			}
+		],
+		"default": "testing",
+		"description": "MTA-STS: policy mode (start with testing, then move to enforce)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.stsMode"
+			}
+		}
+	},
+	{
+		"displayName": "MTA-STS Max Age (Seconds)",
+		"name": "stsMaxAge",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"mta-sts"
+				]
+			}
+		},
+		"type": "number",
+		"default": 86400,
+		"typeOptions": {
+			"minValue": 86400,
+			"maxValue": 31557600
+		},
+		"description": "MTA-STS: policy cache lifetime in seconds (86400 to 31557600)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.stsMaxAge"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
 		"displayOptions": {
 			"show": {
 				"resource": [
@@ -3045,19 +3778,25 @@ export const middleNetworkProperties: INodeProperties[] = [
 				]
 			}
 		},
-		"type": "string",
-		"typeOptions": {
-			"rows": 5
-		},
-		"default": "",
-		"description": "Generator inputs by type: spf = senders (include:..., IPs or domains) and policy (~all, -all); dmarc = semicolon- or newline-separated key=value pairs (p=reject; rua=dmarc@example.com; adkim=s); bimi = l=<svg-url>; a=<vmc-url>; dkim = selector=<name>; mta-sts = space- or comma-separated MX hosts (leave out to read live MX)",
-		"routing": {
-			"send": {
-				"type": "body",
-				"property": "input.text",
-				"value": "={{$value || undefined}}"
+		"options": [
+			{
+				"displayName": "Text",
+				"name": "text",
+				"type": "string",
+				"typeOptions": {
+					"rows": 5
+				},
+				"default": "",
+				"description": "Optional shorthand settings text (legacy/quick mode): spf senders and policy, or semicolon/newline key=value pairs. Structured fields above take precedence when provided.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.text",
+						"value": "={{$value || undefined}}"
+					}
+				}
 			}
-		}
+		]
 	},
 	{
 		"displayName": "Domain",

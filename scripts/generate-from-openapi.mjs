@@ -31,7 +31,7 @@ const RESOURCES = [
 	{ value: 'network', name: 'Network & Ownership' },
 ];
 
-// Explicit mapping of each open tool id -> { resource, name, action, multiline? }.
+// Explicit mapping of each open (free-key) tool id -> { resource, name, action, multiline? }.
 const TOOL_META = {
 	// Certificate & TLS
 	'cert-decoder': {
@@ -71,7 +71,7 @@ const TOOL_META = {
 	'mac-vendor': {
 		resource: 'converter',
 		name: 'Look Up MAC Vendor',
-		action: 'Look up the hardware vendor for a MAC address',
+		action: 'Look up the IEEE OUI hardware vendor, country, and category for a MAC address',
 	},
 	punycode: {
 		resource: 'converter',
@@ -180,16 +180,17 @@ const TOOL_META = {
 	},
 	'dmarc-reports': {
 		resource: 'email',
-		name: 'Analyse DMARC Report XML',
-		action: 'Parse and analyse an aggregate DMARC XML report',
+		name: 'Analyse DMARC Report',
+		action: 'Analyse a DMARC aggregate report (.xml, .gz, .zip, or pasted XML)',
 		multiline: ['text'],
+		customDmarc: true,
 	},
 	'email-generators': {
 		resource: 'email',
 		name: 'Generate Email Auth Record',
-		action: 'Generate an SPF, DMARC, DKIM, BIMI, or MTA-STS record',
-		multiline: ['text'],
-		promoteFields: ['type', 'domain', 'text'],
+		action: 'Generate an SPF, DMARC, DKIM, BIMI, or MTA-STS DNS record',
+		multiline: ['text', 'publicKey'],
+		customEmailGen: true,
 	},
 	'email-headers': {
 		resource: 'email',
@@ -365,6 +366,17 @@ const ENUM_LABELS = {
 	'encode-base64': 'Encode Base64',
 	'encode-url': 'Encode URL',
 	'encode-hex': 'Encode Hex',
+	'-all': 'Hard Fail (-all)',
+	'~all': 'Soft Fail (~all)',
+	'?all': 'Neutral (?all)',
+	'+all': 'Pass All (+all, unsafe)',
+	r: 'Relaxed (r)',
+	s: 'Strict (s)',
+	'0': 'All Mechanisms Failed (0)',
+	'1': 'Any Mechanism Failed (1)',
+	d: 'DKIM Failed (d)',
+	rsa: 'RSA',
+	ed25519: 'Ed25519',
 };
 
 const FIELD_LABELS = {
@@ -383,6 +395,31 @@ const FIELD_LABELS = {
 	ns: 'Nameserver',
 	prefix: 'IPv6 Prefix',
 	timezone: 'Time Zone',
+	senders: 'Authorised Senders',
+	spfPolicy: 'SPF All Policy',
+	policy: 'Domain Policy (p=)',
+	subdomainPolicy: 'Subdomain Policy (sp=)',
+	pct: 'Percentage (pct=)',
+	rua: 'Aggregate Reports (rua=)',
+	ruf: 'Forensic Reports (ruf=)',
+	adkim: 'DKIM Alignment (adkim=)',
+	aspf: 'SPF Alignment (aspf=)',
+	fo: 'Failure Options (fo=)',
+	keyType: 'DKIM Algorithm (k=)',
+	publicKey: 'Public Key (PEM or Base64)',
+	logoUrl: 'SVG Logo URL (l=)',
+	vmcUrl: 'VMC / CMC Certificate URL (a=)',
+	mxHosts: 'Authorised MX Hosts',
+	stsMode: 'MTA-STS Mode',
+	stsMaxAge: 'MTA-STS Max Age (Seconds)',
+};
+
+const EMAIL_GEN_FIELDS_BY_TYPE = {
+	spf: ['senders', 'spfPolicy'],
+	dmarc: ['policy', 'rua', 'subdomainPolicy', 'pct', 'adkim', 'aspf', 'ruf', 'fo'],
+	dkim: ['selector', 'keyType', 'publicKey'],
+	bimi: ['logoUrl', 'vmcUrl'],
+	'mta-sts': ['mxHosts', 'stsMode', 'stsMaxAge'],
 };
 
 function cleanText(raw) {
@@ -394,19 +431,12 @@ function cleanText(raw) {
 		.trim();
 }
 
-/**
- * Formats description per n8n ESLint rules:
- * - Single sentence: no trailing period.
- * - Multi-sentence: must end with a period.
- * - Boolean fields: must begin with "Whether ".
- */
 function formatDescription(raw, { isBoolean = false } = {}) {
 	let s = cleanText(raw);
 	if (!s) return isBoolean ? 'Whether to enable this option' : '';
 	if (isBoolean && !/^whether\b/i.test(s)) {
 		s = `Whether to ${s[0].toLowerCase()}${s.slice(1)}`;
 	}
-	// Detect multiple sentences (period/question/exclamation followed by space + uppercase letter)
 	const multiSentence = /[.!?]\s+[A-Z0-9]/.test(s);
 	if (multiSentence) {
 		if (!/[.!?]$/.test(s)) s += '.';
@@ -458,6 +488,27 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions }
 		...(displayOptions ? { displayOptions } : {}),
 		...(required ? { required: true } : {}),
 	};
+
+	if (key === 'regions' && prop.type === 'array') {
+		return {
+			...base,
+			displayName: 'Probe Region Names or IDs',
+			type: 'multiOptions',
+			typeOptions: {
+				loadOptionsMethod: 'getProbeRegions',
+			},
+			default: [],
+			description:
+				'Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+			routing: {
+				send: {
+					type: 'body',
+					property: 'input.regions',
+					value: '={{$value.length ? $value : undefined}}',
+				},
+			},
+		};
+	}
 
 	if (prop.type === 'boolean') {
 		return {
@@ -554,10 +605,13 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions }
 			...base,
 			type: 'string',
 			default: '',
-			placeholder: key === 'regions' ? 'au-east, us-east, @EU' : 'item1, item2',
-			description: formatDescription(
-				`${prop.description || displayName} Comma-separated list`,
-			),
+			placeholder:
+				key === 'senders'
+					? 'include:_spf.google.com, ip4:192.0.2.10'
+					: key === 'mxHosts'
+						? '*.mail.protection.outlook.com, aspmx.l.google.com'
+						: 'item1, item2',
+			description: formatDescription(`${prop.description || displayName} Comma-separated list`),
 			routing: {
 				send: {
 					type: 'body',
@@ -569,7 +623,6 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions }
 		};
 	}
 
-	// Standard string
 	return {
 		...base,
 		type: 'string',
@@ -585,6 +638,167 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions }
 			},
 		},
 	};
+}
+
+function buildDmarcProperties(show) {
+	return [
+		{
+			displayName: 'Input Mode',
+			name: 'dmarcInputMode',
+			type: 'options',
+			noDataExpression: true,
+			displayOptions: { show },
+			options: [
+				{
+					name: 'Base64 File String',
+					value: 'base64',
+					description: 'Pass a base64-encoded .xml, .gz, .xml.gz, or .zip report string',
+				},
+				{
+					name: 'Binary File (.xml, .gz, .zip)',
+					value: 'binary',
+					description:
+						'Read an attached DMARC report directly from a binary field (such as Gmail or IMAP)',
+				},
+				{
+					name: 'Raw XML Text',
+					value: 'text',
+					description: 'Paste or pass uncompressed RFC 7489 DMARC XML text',
+				},
+			],
+			default: 'binary',
+			description: 'How the DMARC aggregate report is provided',
+		},
+		{
+			displayName: 'Input Binary Field',
+			name: 'binaryPropertyName',
+			type: 'string',
+			required: true,
+			default: 'data',
+			placeholder: 'attachment_0',
+			displayOptions: {
+				show: {
+					...show,
+					dmarcInputMode: ['binary'],
+				},
+			},
+			description:
+				'Name of the binary property containing the .xml, .gz, .xml.gz, or .zip DMARC attachment (max 1 MB)',
+		},
+		{
+			displayName: 'DMARC XML',
+			name: 'text',
+			type: 'string',
+			required: true,
+			typeOptions: { rows: 6 },
+			default: '',
+			placeholder: '<?xml version="1.0"?><feedback>...</feedback>',
+			displayOptions: {
+				show: {
+					...show,
+					dmarcInputMode: ['text'],
+				},
+			},
+			description: 'Uncompressed RFC 7489 DMARC aggregate report XML starting with <feedback>',
+		},
+		{
+			displayName: 'Base64 File',
+			name: 'file',
+			type: 'string',
+			required: true,
+			typeOptions: { rows: 4 },
+			default: '',
+			displayOptions: {
+				show: {
+					...show,
+					dmarcInputMode: ['base64'],
+				},
+			},
+			description: 'Base64-encoded .xml, .gz, .xml.gz, or .zip DMARC report file (max 1 MB)',
+		},
+		{
+			displayName: 'Filename',
+			name: 'filename',
+			type: 'string',
+			default: '',
+			placeholder: 'google.com!example.com!1700000000!1700086400.xml.gz',
+			displayOptions: {
+				show: {
+					...show,
+					dmarcInputMode: ['base64'],
+				},
+			},
+			description: 'Optional original filename for display metadata',
+		},
+	];
+}
+
+function buildEmailGenProperties(show, schema, multilineSet) {
+	const props = schema.properties || {};
+	const out = [];
+
+	out.push(
+		buildFieldProperty('type', props.type, {
+			required: true,
+			isMultiline: false,
+			displayOptions: { show },
+		}),
+	);
+	out.push(
+		buildFieldProperty('domain', props.domain, {
+			required: false,
+			isMultiline: false,
+			displayOptions: { show },
+		}),
+	);
+
+	out.push({
+		displayName:
+			'Private keys are never generated on middle.network servers. Paste an existing public key to format the TXT record, or leave Public Key blank for OpenSSL instructions. For local browser key generation, use <a href="https://middle.network/email-authentication/spf-dmarc-generator/" target="_blank">middle.network</a>.',
+		name: 'dkimKeyNotice',
+		type: 'notice',
+		default: '',
+		displayOptions: {
+			show: {
+				...show,
+				type: ['dkim'],
+			},
+		},
+	});
+
+	for (const [recordKind, keys] of Object.entries(EMAIL_GEN_FIELDS_BY_TYPE)) {
+		const typeShow = { ...show, type: [recordKind] };
+		for (const k of keys) {
+			if (!props[k]) continue;
+			out.push(
+				buildFieldProperty(k, props[k], {
+					required: false,
+					isMultiline: multilineSet.has(k),
+					displayOptions: { show: typeShow },
+				}),
+			);
+		}
+	}
+
+	if (props.text) {
+		out.push({
+			displayName: 'Additional Fields',
+			name: 'additionalFields',
+			type: 'collection',
+			placeholder: 'Add Field',
+			default: {},
+			displayOptions: { show },
+			options: [
+				buildFieldProperty('text', props.text, {
+					required: false,
+					isMultiline: true,
+					displayOptions: undefined,
+				}),
+			],
+		});
+	}
+
+	return out;
 }
 
 async function loadSpec(source) {
@@ -690,6 +904,13 @@ async function main() {
 						ignoreHttpStatusErrors: true,
 						...(method === 'POST' && !hasRequired ? { body: { input: {} } } : {}),
 					},
+					...(t.meta.customDmarc
+						? {
+								send: {
+									preSend: ['__PREPARE_DMARC__'],
+								},
+							}
+						: {}),
 					output: {
 						postReceive: ['__HANDLE_RESPONSE__'],
 					},
@@ -738,9 +959,18 @@ async function main() {
 				continue;
 			}
 
+			const multilineSet = new Set(t.meta.multiline || []);
+			if (t.meta.customDmarc) {
+				fieldProperties.push(...buildDmarcProperties(show));
+				continue;
+			}
+			if (t.meta.customEmailGen) {
+				fieldProperties.push(...buildEmailGenProperties(show, t.schema, multilineSet));
+				continue;
+			}
+
 			const reqSet = new Set(t.schema.required || []);
 			const promoteSet = new Set(t.meta.promoteFields || []);
-			const multilineSet = new Set(t.meta.multiline || []);
 			const entries = Object.entries(t.schema.properties || {});
 
 			const topEntries = entries.filter(([k]) => reqSet.has(k) || promoteSet.has(k));
@@ -782,14 +1012,13 @@ async function main() {
 	properties.push(...fieldProperties);
 
 	const totalOps = Object.values(toolsByResource).reduce((n, list) => n + list.length, 0);
-	const serialized = JSON.stringify(properties, null, '\t').replace(
-		/"__HANDLE_RESPONSE__"/g,
-		'handleMiddleNetworkResponse',
-	);
+	const serialized = JSON.stringify(properties, null, '\t')
+		.replace(/"__HANDLE_RESPONSE__"/g, 'handleMiddleNetworkResponse')
+		.replace(/"__PREPARE_DMARC__"/g, 'prepareDmarcReportRequest');
 	const output = `// Auto-generated from middle.network OpenAPI spec (${spec.info?.version || '0.1.0'}) - ${totalOps} operations.
 // Regenerate with: npm run generate
 import type { INodeProperties } from 'n8n-workflow';
-import { handleMiddleNetworkResponse } from './errorHandler';
+import { handleMiddleNetworkResponse, prepareDmarcReportRequest } from './errorHandler';
 
 export const middleNetworkProperties: INodeProperties[] = ${serialized};
 `;
