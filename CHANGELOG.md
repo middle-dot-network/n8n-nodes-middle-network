@@ -2,6 +2,12 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.1.3 (2026-11-28)
+
+- Cleaned up `README.md` by removing internal publishing instructions and local repo path examples
+- Removed `dist/tsconfig.tsbuildinfo` and duplicate `dist/package.json` from the published npm tarball (reducing package size from 48.9 kB to 18.9 kB)
+- Trimmed internal setup comments from workflow and source files
+
 ## 0.1.2 (2026-11-28)
 
 - Tidied credential setup modal: removed the cramped notice box in favour of the native docs header and a clean inline hint with clickable link to `middle.network/account/api-keys`
