@@ -1,7 +1,7 @@
-// Auto-generated from middle.network OpenAPI spec (0.1.0) - 44 operations.
+// Auto-generated from middle.network OpenAPI spec (0.1.0) - 69 operations (44 Free, 25 Pro).
 // Regenerate with: npm run generate
 import type { INodeProperties } from 'n8n-workflow';
-import { handleMiddleNetworkResponse } from './errorHandler';
+import { handleMiddleNetworkResponse, prepareDmarcReportRequest } from './errorHandler';
 
 export const middleNetworkProperties: INodeProperties[] = [
 	{
@@ -29,6 +29,10 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"value": "network",
 				"name": "Network & Ownership"
+			},
+			{
+				"value": "website",
+				"name": "Website (Pro)"
 			}
 		],
 		"default": "certificate"
@@ -46,6 +50,25 @@ export const middleNetworkProperties: INodeProperties[] = [
 			}
 		},
 		"options": [
+			{
+				"name": "Check HTTP/2, HTTP/3 & TLS Support [Pro]",
+				"value": "protocols",
+				"action": "Check HTTP/2, HTTP/3, TLS 1.3, and IPv6 support for a domain",
+				"description": "Check HTTP/2, HTTP/3 and IPv6 support. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/protocols",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
 			{
 				"name": "Decode Certificate or CSR",
 				"value": "cert-decoder",
@@ -85,6 +108,25 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
+				"name": "Inspect SSL / TLS Certificate [Pro]",
+				"value": "tls",
+				"action": "Inspect live TLS certificate chain, protocol versions, and ciphers",
+				"description": "Check the certificate, chain, expiry and TLS versions. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/tls",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
 				"name": "Search Certificate Transparency Logs",
 				"value": "ct-logs",
 				"action": "Search certificate transparency logs for a domain",
@@ -104,7 +146,24 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			}
 		],
-		"default": "cert-decoder"
+		"default": "protocols"
+	},
+	{
+		"displayName": "Paid plan required: operations tagged [Pro] send live traffic to the target and require a Pro or Team API key. All unlabelled passive DNS, email, ownership, and decoder operations are free. See <a href=\"https://middle.network/pricing/\" target=\"_blank\">pricing</a> and <a href=\"https://middle.network/developers/\" target=\"_blank\">API docs</a>.",
+		"name": "proPlanNotice_certificate",
+		"type": "notice",
+		"default": "",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"certificate"
+				],
+				"operation": [
+					"protocols",
+					"tls"
+				]
+			}
+		}
 	},
 	{
 		"displayName": "Operation",
@@ -236,7 +295,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Look Up MAC Vendor",
 				"value": "mac-vendor",
-				"action": "Look up the hardware vendor for a MAC address",
+				"action": "Look up the IEEE OUI hardware vendor, country, and category for a MAC address",
 				"description": "Which company made a network card?",
 				"routing": {
 					"request": {
@@ -386,7 +445,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"name": "List Probe Locations",
 				"value": "list-probes",
 				"action": "List available global probe locations and tier limits",
-				"description": "List probe region IDs, cities, countries, continents, and tier caps to use with global DNS operations",
+				"description": "List probe region IDs, cities, countries, continents, and tier caps to use with global operations",
 				"routing": {
 					"request": {
 						"method": "GET",
@@ -532,16 +591,24 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
-				"name": "Analyse DMARC Report XML",
+				"name": "Analyse DMARC Report",
 				"value": "dmarc-reports",
-				"action": "Parse and analyse an aggregate DMARC XML report",
-				"description": "Read a DMARC aggregate report in plain English",
+				"action": "Analyse a DMARC aggregate report (.xml, .gz, .zip, or pasted XML)",
+				"description": "Upload .xml, .gz or .zip DMARC reports, or paste XML",
 				"routing": {
 					"request": {
 						"method": "POST",
 						"url": "/v1/tools/dmarc-reports",
 						"returnFullResponse": true,
-						"ignoreHttpStatusErrors": true
+						"ignoreHttpStatusErrors": true,
+						"body": {
+							"input": {}
+						}
+					},
+					"send": {
+						"preSend": [
+							prepareDmarcReportRequest
+						]
 					},
 					"output": {
 						"postReceive": [
@@ -616,6 +683,25 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"request": {
 						"method": "POST",
 						"url": "/v1/tools/bulk-sender",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Check DANE / TLSA [Pro]",
+				"value": "dane",
+				"action": "Check DANE TLSA records and mail server certificate match",
+				"description": "Check TLSA records for your mail servers. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/dane",
 						"returnFullResponse": true,
 						"ignoreHttpStatusErrors": true
 					},
@@ -724,7 +810,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Generate Email Auth Record",
 				"value": "email-generators",
-				"action": "Generate an SPF, DMARC, DKIM, BIMI, or MTA-STS record",
+				"action": "Generate an SPF, DMARC, DKIM, BIMI, or MTA-STS DNS record",
 				"description": "Build SPF, DMARC, DKIM, BIMI and MTA-STS records",
 				"routing": {
 					"request": {
@@ -780,9 +866,45 @@ export const middleNetworkProperties: INodeProperties[] = [
 						]
 					}
 				}
+			},
+			{
+				"name": "Test SMTP & STARTTLS [Pro]",
+				"value": "smtp",
+				"action": "Connect to mail servers on submission ports to test banner and STARTTLS",
+				"description": "Connect to a mail server and test STARTTLS. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/smtp",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
 			}
 		],
 		"default": "dmarc-reports"
+	},
+	{
+		"displayName": "Paid plan required: operations tagged [Pro] send live traffic to the target and require a Pro or Team API key. All unlabelled passive DNS, email, ownership, and decoder operations are free. See <a href=\"https://middle.network/pricing/\" target=\"_blank\">pricing</a> and <a href=\"https://middle.network/developers/\" target=\"_blank\">API docs</a>.",
+		"name": "proPlanNotice_email",
+		"type": "notice",
+		"default": "",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"dane",
+					"smtp"
+				]
+			}
+		}
 	},
 	{
 		"displayName": "Operation",
@@ -825,6 +947,25 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"request": {
 						"method": "POST",
 						"url": "/v1/tools/domain-available",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Check Open TCP Ports [Pro]",
+				"value": "port-check",
+				"action": "Check up to 10 TCP ports on a host from global probes",
+				"description": "Is a port open, closed or filtered?. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/port-check",
 						"returnFullResponse": true,
 						"ignoreHttpStatusErrors": true
 					},
@@ -948,9 +1089,481 @@ export const middleNetworkProperties: INodeProperties[] = [
 						]
 					}
 				}
+			},
+			{
+				"name": "Run Domain Report [Pro]",
+				"value": "domain-report",
+				"action": "Run a combined DNS, email, web, TLS, and ownership report for a domain",
+				"description": "Registration, DNS, email, web and hosting on one page. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/domain-report",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Run ICMP Ping [Pro]",
+				"value": "ping",
+				"action": "Run ICMP ping latency and loss tests from global VM probes",
+				"description": "Ping a host and measure round-trip time and loss. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/ping",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Run MTR Path Test [Pro]",
+				"value": "mtr",
+				"action": "Run a combined ping and traceroute (MTR) from global VM probes",
+				"description": "Traceroute plus loss and jitter at every hop. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/mtr",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Run TCP Ping [Pro]",
+				"value": "tcp-ping",
+				"action": "Measure TCP handshake latency to a host and port from global probes",
+				"description": "Time TCP connections to a port, even when ping is blocked. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/tcp-ping",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Run TCP Traceroute [Pro]",
+				"value": "tcp-traceroute",
+				"action": "Trace the network path to a host over a specific TCP port",
+				"description": "Traceroute over TCP to get through firewalls. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/tcp-traceroute",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Run Traceroute [Pro]",
+				"value": "traceroute",
+				"action": "Trace the network path to a host from global VM probes",
+				"description": "Trace the path packets take to a host. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/traceroute",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Test Path MTU [Pro]",
+				"value": "mtu",
+				"action": "Measure path MTU and packet fragmentation to a host",
+				"description": "Find the largest packet that gets through. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/mtu",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
 			}
 		],
 		"default": "domain-age"
+	},
+	{
+		"displayName": "Paid plan required: operations tagged [Pro] send live traffic to the target and require a Pro or Team API key. All unlabelled passive DNS, email, ownership, and decoder operations are free. See <a href=\"https://middle.network/pricing/\" target=\"_blank\">pricing</a> and <a href=\"https://middle.network/developers/\" target=\"_blank\">API docs</a>.",
+		"name": "proPlanNotice_network",
+		"type": "notice",
+		"default": "",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"port-check",
+					"domain-report",
+					"ping",
+					"mtr",
+					"tcp-ping",
+					"tcp-traceroute",
+					"traceroute",
+					"mtu"
+				]
+			}
+		}
+	},
+	{
+		"displayName": "Operation",
+		"name": "operation",
+		"type": "options",
+		"noDataExpression": true,
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				]
+			}
+		},
+		"options": [
+			{
+				"name": "Check Bot Operator Directory [Pro]",
+				"value": "bot-operator",
+				"action": "Inspect a domain Web Bot Auth signing key directory",
+				"description": "Does this domain run a Cloudflare-verified bot, and is its key directory healthy?. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/bot-operator",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Check Global Geo-Blocking [Pro]",
+				"value": "geoblock",
+				"action": "Check whether a URL is geo-blocked or behaves differently across regions",
+				"description": "See which countries can open a URL and which are blocked. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/geoblock",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Check HTTP & Timing [Pro]",
+				"value": "http",
+				"action": "Load a URL from global probes and inspect status, headers, and timing",
+				"description": "Load a URL and break down DNS, connect, TLS and first byte. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/http",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Check Meta Tags & Broken Links [Pro]",
+				"value": "meta-links",
+				"action": "Inspect HTML meta tags, Open Graph tags, and broken links on a page",
+				"description": "Preview search and social cards, find broken links. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/meta-links",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Check robots.txt & Crawler Files [Pro]",
+				"value": "crawler-files",
+				"action": "Inspect robots.txt, llms.txt, security.txt, and AI bot rules",
+				"description": "Check robots.txt, sitemap, llms.txt and security.txt. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/crawler-files",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Check Web Bot Auth [Pro]",
+				"value": "web-bot-auth",
+				"action": "Test how a URL handles signed RFC 9421 Web Bot Auth requests",
+				"description": "Check a bot's signed key directory, or test a signed request. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/web-bot-auth",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Check Website Uptime [Pro]",
+				"value": "is-it-down",
+				"action": "Check whether a website is up or down across global probe locations",
+				"description": "Is a website down for everyone or just you?. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/is-it-down",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Detect Website Technologies [Pro]",
+				"value": "tech-detect",
+				"action": "Detect CMS, frameworks, CDN, analytics, and server stack on a URL",
+				"description": "Identify technologies visible in a page, its response headers and public DNS. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/tech-detect",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Grade Security Headers [Pro]",
+				"value": "security-headers",
+				"action": "Check HSTS, CSP, X-Frame-Options, and other HTTP security headers",
+				"description": "Grade a site's security headers from A to F. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/security-headers",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Scan for Hostile Payloads [Pro]",
+				"value": "hostile-check",
+				"action": "Scan a URL for injection payloads, hidden iframes, or forced downloads",
+				"description": "Check if a website sends back attack code such as Log4Shell or script injection. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/hostile-check",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Test Website Speed & Assets [Pro]",
+				"value": "web-speed",
+				"action": "Measure TTFB, compression, and heaviest sampled assets on a URL",
+				"description": "Time a page load and weigh its assets. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/web-speed",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Trace Redirect Chain [Pro]",
+				"value": "redirects",
+				"action": "Trace HTTP redirect hops and detect loops for a URL",
+				"description": "Trace every redirect from first URL to final page. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/redirects",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Validate XML Sitemap [Pro]",
+				"value": "sitemap",
+				"action": "Fetch and validate a website XML sitemap and sitemap index",
+				"description": "Validate a sitemap, follow its index and spot risks. Requires a Pro or Team API key.",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/sitemap",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			}
+		],
+		"default": "bot-operator"
+	},
+	{
+		"displayName": "Paid plan required: operations tagged [Pro] send live traffic to the target and require a Pro or Team API key. All unlabelled passive DNS, email, ownership, and decoder operations are free. See <a href=\"https://middle.network/pricing/\" target=\"_blank\">pricing</a> and <a href=\"https://middle.network/developers/\" target=\"_blank\">API docs</a>.",
+		"name": "proPlanNotice_website",
+		"type": "notice",
+		"default": "",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"bot-operator",
+					"geoblock",
+					"http",
+					"meta-links",
+					"crawler-files",
+					"web-bot-auth",
+					"is-it-down",
+					"tech-detect",
+					"security-headers",
+					"hostile-check",
+					"web-speed",
+					"redirects",
+					"sitemap"
+				]
+			}
+		}
+	},
+	{
+		"displayName": "Domain",
+		"name": "domain",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"certificate"
+				],
+				"operation": [
+					"protocols"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A domain name, such as example.com. A URL is accepted and its host name is used.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.domain"
+			}
+		}
 	},
 	{
 		"displayName": "Text",
@@ -1004,6 +1617,67 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"property": "input.text"
 			}
 		}
+	},
+	{
+		"displayName": "Domain",
+		"name": "domain",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"certificate"
+				],
+				"operation": [
+					"tls"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "The host name to connect to",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.domain"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"certificate"
+				],
+				"operation": [
+					"tls"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Port",
+				"name": "port",
+				"type": "number",
+				"default": 443,
+				"typeOptions": {
+					"minValue": 1,
+					"maxValue": 65535
+				},
+				"description": "TCP port",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.port"
+					}
+				}
+			}
+		]
 	},
 	{
 		"displayName": "Domain",
@@ -1436,17 +2110,19 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
-				"displayName": "Probe Regions",
+				"displayName": "Probe Region Names or IDs",
 				"name": "regions",
-				"type": "string",
-				"default": "",
-				"placeholder": "au-east, us-east, @EU",
-				"description": "Probe locations to test from: ids or cities from GET /v1/probes, or [\"all\"]. Leave out for the default set. Comma-separated list.",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
 				"routing": {
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{$value.length ? $value : undefined}}"
 					}
 				}
 			},
@@ -1646,17 +2322,19 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
-				"displayName": "Probe Regions",
+				"displayName": "Probe Region Names or IDs",
 				"name": "regions",
-				"type": "string",
-				"default": "",
-				"placeholder": "au-east, us-east, @EU",
-				"description": "Probe locations to test from: ids or cities from GET /v1/probes, or [\"all\"]. Leave out for the default set. Comma-separated list.",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
 				"routing": {
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{$value.length ? $value : undefined}}"
 					}
 				}
 			},
@@ -2513,17 +3191,19 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
-				"displayName": "Probe Regions",
+				"displayName": "Probe Region Names or IDs",
 				"name": "regions",
-				"type": "string",
-				"default": "",
-				"placeholder": "au-east, us-east, @EU",
-				"description": "Probe locations to test from: ids or cities from GET /v1/probes, or [\"all\"]. Leave out for the default set. Comma-separated list.",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
 				"routing": {
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{$value.length ? $value : undefined}}"
 					}
 				}
 			},
@@ -2639,8 +3319,10 @@ export const middleNetworkProperties: INodeProperties[] = [
 		}
 	},
 	{
-		"displayName": "Text",
-		"name": "text",
+		"displayName": "Input Mode",
+		"name": "dmarcInputMode",
+		"type": "options",
+		"noDataExpression": true,
 		"displayOptions": {
 			"show": {
 				"resource": [
@@ -2651,20 +3333,117 @@ export const middleNetworkProperties: INodeProperties[] = [
 				]
 			}
 		},
-		"required": true,
+		"options": [
+			{
+				"name": "Base64 File String",
+				"value": "base64",
+				"description": "Pass a base64-encoded .xml, .gz, .xml.gz, or .zip report string"
+			},
+			{
+				"name": "Binary File (.xml, .gz, .zip)",
+				"value": "binary",
+				"description": "Read an attached DMARC report directly from a binary field (such as Gmail or IMAP)"
+			},
+			{
+				"name": "Raw XML Text",
+				"value": "text",
+				"description": "Paste or pass uncompressed RFC 7489 DMARC XML text"
+			}
+		],
+		"default": "binary",
+		"description": "How the DMARC aggregate report is provided"
+	},
+	{
+		"displayName": "Input Binary Field",
+		"name": "binaryPropertyName",
 		"type": "string",
+		"required": true,
+		"default": "data",
+		"placeholder": "attachment_0",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"dmarc-reports"
+				],
+				"dmarcInputMode": [
+					"binary"
+				]
+			}
+		},
+		"description": "Name of the binary property containing the .xml, .gz, .xml.gz, or .zip DMARC attachment (max 1 MB)"
+	},
+	{
+		"displayName": "DMARC XML",
+		"name": "text",
+		"type": "string",
+		"required": true,
 		"typeOptions": {
-			"rows": 5
+			"rows": 6
 		},
 		"default": "",
-		"placeholder": "<?xml version=\"1.0\"?><feedback><report_metadata><org_name>google.com</org_name><",
-		"description": "One DMARC aggregate report (the uncompressed XML from the .xml, .zip or .gz file)",
-		"routing": {
-			"send": {
-				"type": "body",
-				"property": "input.text"
+		"placeholder": "<?xml version=\"1.0\"?><feedback>...</feedback>",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"dmarc-reports"
+				],
+				"dmarcInputMode": [
+					"text"
+				]
 			}
-		}
+		},
+		"description": "Uncompressed RFC 7489 DMARC aggregate report XML starting with <feedback>"
+	},
+	{
+		"displayName": "Base64 File",
+		"name": "file",
+		"type": "string",
+		"required": true,
+		"typeOptions": {
+			"rows": 4
+		},
+		"default": "",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"dmarc-reports"
+				],
+				"dmarcInputMode": [
+					"base64"
+				]
+			}
+		},
+		"description": "Base64-encoded .xml, .gz, .xml.gz, or .zip DMARC report file (max 1 MB)"
+	},
+	{
+		"displayName": "Filename",
+		"name": "filename",
+		"type": "string",
+		"default": "",
+		"placeholder": "google.com!example.com!1700000000!1700086400.xml.gz",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"dmarc-reports"
+				],
+				"dmarcInputMode": [
+					"base64"
+				]
+			}
+		},
+		"description": "Optional original filename for display metadata"
 	},
 	{
 		"displayName": "Text",
@@ -2802,6 +3581,31 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			}
 		]
+	},
+	{
+		"displayName": "Domain",
+		"name": "domain",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"dane"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A domain name, such as example.com. A URL is accepted and its host name is used.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.domain"
+			}
+		}
 	},
 	{
 		"displayName": "Domain",
@@ -2975,6 +3779,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				]
 			}
 		},
+		"required": true,
 		"type": "options",
 		"options": [
 			{
@@ -2999,7 +3804,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			}
 		],
 		"default": "spf",
-		"description": "Which record to build",
+		"description": "Which email authentication DNS record to build",
 		"routing": {
 			"send": {
 				"type": "body",
@@ -3033,8 +3838,627 @@ export const middleNetworkProperties: INodeProperties[] = [
 		}
 	},
 	{
-		"displayName": "Text",
-		"name": "text",
+		"displayName": "Private keys are never generated on middle.network servers. Paste an existing public key to format the TXT record, or leave Public Key blank for OpenSSL instructions. For local browser key generation, use <a href=\"https://middle.network/email-authentication/spf-dmarc-generator/\" target=\"_blank\">middle.network</a>.",
+		"name": "dkimKeyNotice",
+		"type": "notice",
+		"default": "",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dkim"
+				]
+			}
+		}
+	},
+	{
+		"displayName": "Authorised Senders",
+		"name": "senders",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"spf"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"placeholder": "include:_spf.google.com, ip4:192.0.2.10",
+		"description": "SPF: authorised senders (include:_spf.google.com, ip4:192.0.2.1, mx, a, or a bare domain). Comma-separated list.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.senders",
+				"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "SPF All Policy",
+		"name": "spfPolicy",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"spf"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "Hard Fail (-all)",
+				"value": "-all"
+			},
+			{
+				"name": "Neutral (?all)",
+				"value": "?all"
+			},
+			{
+				"name": "Pass All (+all, unsafe)",
+				"value": "+all"
+			},
+			{
+				"name": "Soft Fail (~all)",
+				"value": "~all"
+			}
+		],
+		"default": "-all",
+		"description": "SPF: all-mechanism qualifier (-all hard fail, ~all soft fail, ?all neutral, +all pass)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.spfPolicy"
+			}
+		}
+	},
+	{
+		"displayName": "Domain Policy (p=)",
+		"name": "policy",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "None",
+				"value": "none"
+			},
+			{
+				"name": "Quarantine",
+				"value": "quarantine"
+			},
+			{
+				"name": "Reject",
+				"value": "reject"
+			}
+		],
+		"default": "none",
+		"description": "DMARC: policy for messages failing authentication (p=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.policy"
+			}
+		}
+	},
+	{
+		"displayName": "Aggregate Reports (rua=)",
+		"name": "rua",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"description": "DMARC: aggregate report recipient email or mailto: URI (rua=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.rua",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "Subdomain Policy (sp=)",
+		"name": "subdomainPolicy",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "None",
+				"value": "none"
+			},
+			{
+				"name": "Quarantine",
+				"value": "quarantine"
+			},
+			{
+				"name": "Reject",
+				"value": "reject"
+			}
+		],
+		"default": "none",
+		"description": "DMARC: optional policy override for subdomains (sp=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.subdomainPolicy"
+			}
+		}
+	},
+	{
+		"displayName": "Percentage (pct=)",
+		"name": "pct",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "number",
+		"default": 1,
+		"typeOptions": {
+			"minValue": 1,
+			"maxValue": 100
+		},
+		"description": "DMARC: percentage of failing messages to apply the policy to (pct=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.pct"
+			}
+		}
+	},
+	{
+		"displayName": "DKIM Alignment (adkim=)",
+		"name": "adkim",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "Relaxed (r)",
+				"value": "r"
+			},
+			{
+				"name": "Strict (s)",
+				"value": "s"
+			}
+		],
+		"default": "r",
+		"description": "DMARC: DKIM alignment mode: r (relaxed) or s (strict)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.adkim"
+			}
+		}
+	},
+	{
+		"displayName": "SPF Alignment (aspf=)",
+		"name": "aspf",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "Relaxed (r)",
+				"value": "r"
+			},
+			{
+				"name": "Strict (s)",
+				"value": "s"
+			}
+		],
+		"default": "r",
+		"description": "DMARC: SPF alignment mode: r (relaxed) or s (strict)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.aspf"
+			}
+		}
+	},
+	{
+		"displayName": "Forensic Reports (ruf=)",
+		"name": "ruf",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"description": "DMARC: optional forensic/failure report email or mailto: URI (ruf=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.ruf",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "Failure Options (fo=)",
+		"name": "fo",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "All Mechanisms Failed (0)",
+				"value": "0"
+			},
+			{
+				"name": "Any Mechanism Failed (1)",
+				"value": "1"
+			},
+			{
+				"name": "DKIM Failed (d)",
+				"value": "d"
+			},
+			{
+				"name": "Strict (s)",
+				"value": "s"
+			}
+		],
+		"default": "0",
+		"description": "DMARC: failure reporting trigger (fo=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.fo"
+			}
+		}
+	},
+	{
+		"displayName": "DKIM Selector",
+		"name": "selector",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dkim"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"description": "DKIM: selector name (for example s1 or mail2026). Defaults to mn1.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.selector",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "DKIM Algorithm (k=)",
+		"name": "keyType",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dkim"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "Ed25519",
+				"value": "ed25519"
+			},
+			{
+				"name": "RSA",
+				"value": "rsa"
+			}
+		],
+		"default": "rsa",
+		"description": "DKIM: key algorithm (k=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.keyType"
+			}
+		}
+	},
+	{
+		"displayName": "Public Key (PEM or Base64)",
+		"name": "publicKey",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"dkim"
+				]
+			}
+		},
+		"type": "string",
+		"typeOptions": {
+			"rows": 5
+		},
+		"default": "",
+		"description": "DKIM: optional public key (PEM SPKI or base64) to format into v=DKIM1; k=...; p=... Never send a private key.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.publicKey",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "SVG Logo URL (l=)",
+		"name": "logoUrl",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"bimi"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"description": "BIMI: HTTPS URL to your SVG Tiny PS logo (l=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.logoUrl",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "VMC / CMC Certificate URL (a=)",
+		"name": "vmcUrl",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"bimi"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"description": "BIMI: optional HTTPS URL to your VMC or CMC PEM certificate (a=)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.vmcUrl",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "Authorised MX Hosts",
+		"name": "mxHosts",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"mta-sts"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"placeholder": "*.mail.protection.outlook.com, aspmx.l.google.com",
+		"description": "MTA-STS: authorised MX hostnames or wildcards (for example *.mail.protection.outlook.com). Leave out to read live MX records. Comma-separated list.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.mxHosts",
+				"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "MTA-STS Mode",
+		"name": "stsMode",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"mta-sts"
+				]
+			}
+		},
+		"type": "options",
+		"options": [
+			{
+				"name": "Enforce",
+				"value": "enforce"
+			},
+			{
+				"name": "None",
+				"value": "none"
+			},
+			{
+				"name": "Testing",
+				"value": "testing"
+			}
+		],
+		"default": "testing",
+		"description": "MTA-STS: policy mode (start with testing, then move to enforce)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.stsMode"
+			}
+		}
+	},
+	{
+		"displayName": "MTA-STS Max Age (Seconds)",
+		"name": "stsMaxAge",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"mta-sts"
+				]
+			}
+		},
+		"type": "number",
+		"default": 86400,
+		"typeOptions": {
+			"minValue": 86400,
+			"maxValue": 31557600
+		},
+		"description": "MTA-STS: policy cache lifetime in seconds (86400 to 31557600)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.stsMaxAge"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
 		"displayOptions": {
 			"show": {
 				"resource": [
@@ -3045,19 +4469,25 @@ export const middleNetworkProperties: INodeProperties[] = [
 				]
 			}
 		},
-		"type": "string",
-		"typeOptions": {
-			"rows": 5
-		},
-		"default": "",
-		"description": "Generator inputs by type: spf = senders (include:..., IPs or domains) and policy (~all, -all); dmarc = semicolon- or newline-separated key=value pairs (p=reject; rua=dmarc@example.com; adkim=s); bimi = l=<svg-url>; a=<vmc-url>; dkim = selector=<name>; mta-sts = space- or comma-separated MX hosts (leave out to read live MX)",
-		"routing": {
-			"send": {
-				"type": "body",
-				"property": "input.text",
-				"value": "={{$value || undefined}}"
+		"options": [
+			{
+				"displayName": "Text",
+				"name": "text",
+				"type": "string",
+				"typeOptions": {
+					"rows": 5
+				},
+				"default": "",
+				"description": "Optional shorthand settings text (legacy/quick mode): spf senders and policy, or semicolon/newline key=value pairs. Structured fields above take precedence when provided.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.text",
+						"value": "={{$value || undefined}}"
+					}
+				}
 			}
-		}
+		]
 	},
 	{
 		"displayName": "Domain",
@@ -3149,6 +4579,63 @@ export const middleNetworkProperties: INodeProperties[] = [
 		"displayOptions": {
 			"show": {
 				"resource": [
+					"email"
+				],
+				"operation": [
+					"smtp"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A domain (its first MX host is tested) or a mail server's host name",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.domain"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"smtp"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Port",
+				"name": "port",
+				"type": "number",
+				"default": 0,
+				"description": "One port to test. Leave out for 25, 587 and 465.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.port"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Domain",
+		"name": "domain",
+		"displayOptions": {
+			"show": {
+				"resource": [
 					"network"
 				],
 				"operation": [
@@ -3192,6 +4679,82 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"property": "input.domain"
 			}
 		}
+	},
+	{
+		"displayName": "Target",
+		"name": "target",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"port-check"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A host name or an IPv4 or IPv6 address",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.target"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"port-check"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Ports",
+				"name": "ports",
+				"type": "string",
+				"default": "80,443",
+				"placeholder": "80,443",
+				"description": "Up to 10 ports, comma-separated. Port 445 (SMB) is blocked outbound.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ports",
+						"value": "={{$value || undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			}
+		]
 	},
 	{
 		"displayName": "Target",
@@ -3387,5 +4950,1081 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			}
 		]
+	},
+	{
+		"displayName": "Domain",
+		"name": "domain",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"domain-report"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A domain name, such as example.com. A URL is accepted and its host name is used.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.domain"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"domain-report"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Report Parts",
+				"name": "parts",
+				"type": "multiOptions",
+				"options": [
+					{
+						"name": "Dns",
+						"value": "dns"
+					},
+					{
+						"name": "Email",
+						"value": "email"
+					},
+					{
+						"name": "Network",
+						"value": "network"
+					},
+					{
+						"name": "Registration",
+						"value": "registration"
+					},
+					{
+						"name": "Web",
+						"value": "web"
+					}
+				],
+				"default": [],
+				"description": "Only these parts. Leave out for all of them.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.parts",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Target",
+		"name": "target",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"ping"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A host name or an IPv4 or IPv6 address",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.target"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"ping"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Packet / Attempt Count",
+				"name": "count",
+				"type": "number",
+				"default": 4,
+				"typeOptions": {
+					"minValue": 1,
+					"maxValue": 20
+				},
+				"description": "Packets to send from each location",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.count"
+					}
+				}
+			},
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Target",
+		"name": "target",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"mtr"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A host name or an IPv4 or IPv6 address",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.target"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"mtr"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Target",
+		"name": "target",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"tcp-ping"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A host name or an IPv4 or IPv6 address",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.target"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"tcp-ping"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Packet / Attempt Count",
+				"name": "count",
+				"type": "number",
+				"default": 4,
+				"typeOptions": {
+					"minValue": 1,
+					"maxValue": 10
+				},
+				"description": "Connection attempts from each location",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.count"
+					}
+				}
+			},
+			{
+				"displayName": "Port",
+				"name": "port",
+				"type": "number",
+				"default": 443,
+				"typeOptions": {
+					"minValue": 1,
+					"maxValue": 65535
+				},
+				"description": "TCP port. Port 445 (SMB) is blocked outbound.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.port"
+					}
+				}
+			},
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Target",
+		"name": "target",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"tcp-traceroute"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A host name or an IPv4 or IPv6 address",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.target"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"tcp-traceroute"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Port",
+				"name": "port",
+				"type": "number",
+				"default": 443,
+				"typeOptions": {
+					"minValue": 1,
+					"maxValue": 65535
+				},
+				"description": "TCP port. Port 445 (SMB) is blocked outbound.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.port"
+					}
+				}
+			},
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Target",
+		"name": "target",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"traceroute"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A host name or an IPv4 or IPv6 address",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.target"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"traceroute"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Traceroute Mode",
+				"name": "mode",
+				"type": "options",
+				"options": [
+					{
+						"name": "ICMP",
+						"value": "icmp"
+					},
+					{
+						"name": "TCP 443",
+						"value": "tcp443"
+					},
+					{
+						"name": "UDP",
+						"value": "udp"
+					}
+				],
+				"default": "icmp",
+				"description": "Method. Leave out for auto: ICMP, then TCP 443, then UDP, keeping whichever gets furthest.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.mode"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Target",
+		"name": "target",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"mtu"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A host name or an IPv4 or IPv6 address",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.target"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"mtu"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Domain",
+		"name": "domain",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"bot-operator"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A domain name, such as example.com. A URL is accepted and its host name is used.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.domain"
+			}
+		}
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"geoblock"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "https://example.com/",
+		"description": "A URL or a bare domain (https:// is added)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.url"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"geoblock"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "User-Agent Profile",
+				"name": "ua",
+				"type": "options",
+				"options": [
+					{
+						"name": "Chrome (Desktop)",
+						"value": "chrome"
+					},
+					{
+						"name": "Googlebot",
+						"value": "googlebot"
+					},
+					{
+						"name": "iPhone (Mobile Safari)",
+						"value": "iphone"
+					},
+					{
+						"name": "middle.network Bot (Default)",
+						"value": "default"
+					}
+				],
+				"default": "chrome",
+				"description": "Which browser to pretend to be (default = our own user agent)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ua"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"http"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "https://example.com/",
+		"description": "The page to fetch. A bare domain gets https:// in front.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.url"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"http"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "HTTP Method",
+				"name": "method",
+				"type": "options",
+				"options": [
+					{
+						"name": "GET",
+						"value": "GET"
+					},
+					{
+						"name": "HEAD",
+						"value": "HEAD"
+					}
+				],
+				"default": "GET",
+				"description": "HTTP method",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.method"
+					}
+				}
+			},
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "User-Agent Profile",
+				"name": "ua",
+				"type": "options",
+				"options": [
+					{
+						"name": "Chrome (Desktop)",
+						"value": "chrome"
+					},
+					{
+						"name": "Googlebot",
+						"value": "googlebot"
+					},
+					{
+						"name": "iPhone (Mobile Safari)",
+						"value": "iphone"
+					},
+					{
+						"name": "middle.network Bot (Default)",
+						"value": "default"
+					}
+				],
+				"default": "default",
+				"description": "Which browser to pretend to be",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ua"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"meta-links"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "https://example.com/",
+		"description": "A URL or a bare domain (https:// is added)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.url"
+			}
+		}
+	},
+	{
+		"displayName": "Domain",
+		"name": "domain",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"crawler-files"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A domain name, such as example.com. A URL is accepted and its host name is used.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.domain"
+			}
+		}
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"web-bot-auth"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "https://example.com/",
+		"description": "A URL or a bare domain (https:// is added)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.url"
+			}
+		}
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"is-it-down"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "https://example.com/",
+		"description": "A URL or a bare domain (https:// is added)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.url"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"is-it-down"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"tech-detect"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "https://example.com/",
+		"description": "A URL or a bare domain (https:// is added)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.url"
+			}
+		}
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"security-headers"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "https://example.com/",
+		"description": "A URL or a bare domain (https:// is added)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.url"
+			}
+		}
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"hostile-check"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "https://example.com/",
+		"description": "A URL or a bare domain (https:// is added)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.url"
+			}
+		}
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"web-speed"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "https://example.com/",
+		"description": "A URL or a bare domain (https:// is added)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.url"
+			}
+		}
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"redirects"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "https://example.com/",
+		"description": "A URL or a bare domain (https:// is added)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.url"
+			}
+		}
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"sitemap"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "https://example.com/",
+		"description": "The site, or the sitemap's own URL",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.url"
+			}
+		}
 	}
 ];

@@ -1,7 +1,9 @@
 import {
 	NodeApiError,
+	NodeOperationError,
 	type IDataObject,
 	type IExecuteSingleFunctions,
+	type IHttpRequestOptions,
 	type IN8nHttpFullResponse,
 	type INodeExecutionData,
 	type JsonObject,
@@ -11,6 +13,8 @@ interface MiddleNetworkErrorBody {
 	error?: string;
 	why?: string;
 	hint?: string;
+	activeTool?: boolean;
+	planRequired?: string;
 	upgradeUrl?: string;
 	suggest?: string[];
 	status?: string;
@@ -99,6 +103,7 @@ export async function handleMiddleNetworkResponse(
 
 		const failureLabel = body?.status === 'error' ? body?.data?.failure?.label : undefined;
 		const message =
+			(statusCode === 403 && body?.activeTool && 'Pro or Team API plan required for this operation') ||
 			(statusCode === 400 && failureLabel) ||
 			STATUS_MESSAGES[statusCode] ||
 			(statusCode >= 500
@@ -141,4 +146,43 @@ export async function handleMiddleNetworkResponse(
 			...(pairedItem !== undefined ? { pairedItem } : {}),
 		},
 	];
+}
+
+/**
+ * Prepares POST /v1/tools/dmarc-reports requests so users can pass either an n8n binary
+ * attachment (.xml, .gz, .xml.gz, or .zip), raw pasted XML, or a base64 file string.
+ */
+export async function prepareDmarcReportRequest(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const inputMode = (this.getNodeParameter('dmarcInputMode', 'binary') as string) || 'binary';
+	const input: IDataObject = {};
+
+	if (inputMode === 'binary') {
+		const binaryPropertyName = ((this.getNodeParameter('binaryPropertyName', 'data') as string) || 'data').trim();
+		const binaryData = this.helpers.assertBinaryData(binaryPropertyName);
+		const buffer = await this.helpers.getBinaryDataBuffer(binaryPropertyName);
+		input.file = buffer.toString('base64');
+		if (binaryData.fileName) {
+			input.filename = binaryData.fileName;
+		}
+	} else if (inputMode === 'base64') {
+		const file = String(this.getNodeParameter('file', '') || '').trim();
+		if (!file) {
+			throw new NodeOperationError(this.getNode(), 'Base64 file data is required when Input Mode is Base64.');
+		}
+		input.file = file;
+		const filename = String(this.getNodeParameter('filename', '') || '').trim();
+		if (filename) input.filename = filename;
+	} else {
+		const text = String(this.getNodeParameter('text', '') || '').trim();
+		if (!text) {
+			throw new NodeOperationError(this.getNode(), 'DMARC XML text is required when Input Mode is Raw XML.');
+		}
+		input.text = text;
+	}
+
+	requestOptions.body = { input };
+	return requestOptions;
 }

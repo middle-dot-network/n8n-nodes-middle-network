@@ -27,9 +27,9 @@ export class MiddleNetworkApi implements ICredentialType {
 			required: true,
 			default: '',
 			placeholder: 'mn_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-			hint: 'Get a free key at <a href="https://middle.network/account/api-keys/" target="_blank">middle.network/account/api-keys</a> (sign in with Google, Microsoft, Apple, GitHub, or email code). Verified via GET /v1/key with no quota cost.',
+			hint: 'Get a free key at <a href="https://middle.network/account/api-keys/" target="_blank">middle.network/account/api-keys</a>. Free keys include all passive DNS, email, WHOIS/RDAP, ASN, and decoder tools; Pro and Team plans unlock [Pro] active website, TLS, SMTP, and network probe tools (<a href="https://middle.network/pricing/" target="_blank">pricing</a> · <a href="https://middle.network/developers/" target="_blank">API docs</a>).',
 			description:
-				'Your middle.network Bearer API key (starts with mn_live_). Free self-serve keys include 1,000 cost units per UTC day.',
+				'Your middle.network Bearer API key (starts with mn_live_). Free keys include passive checks (1,000 cost units/day); Pro and Team plans unlock [Pro] active website and network probe operations.',
 		},
 	];
 
