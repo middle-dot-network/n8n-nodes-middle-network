@@ -30,22 +30,30 @@ You can revoke or rotate keys anytime at [middle.network/account/api-keys](https
 
 ## Operations (44 Tools Across 5 Resources)
 
-Every operation returns the consistent middle.network `ToolResult` JSON shape:
+Every tool operation works with a free self-serve API key and returns the consistent middle.network `ToolResult` JSON shape:
 
 - `status`: `pass`, `warn`, `fail`, `info`, or `error`
 - `summary.plain` and `summary.tech`: plain-English and technical summaries
 - `findings`: array of `{ level, tech, plain, fix? }`
 - `data`: structured raw lookup output
+- `cached`, `cachedAt`, `freshAt`, `retryIn`: present when replayed from repeat-lookup cache
 
 | Resource | Operations |
 | --- | --- |
 | **Certificate & TLS** | Decode Certificate or CSR, Decode JA4 Fingerprint, Search Certificate Transparency Logs |
 | **Converter & Decoder** | Calculate Subnet / CIDR, Convert IP Address Format, Convert MAC to IPv6, Convert Punycode / IDN, Convert Timestamp or TTL, Encode or Decode Text, Look Up MAC Vendor, Look Up User-Agent |
 | **DNS** | Check DNS Health, Check DNS Propagation, Compare Authoritative vs Cached, Find Subdomains, Format Zone File, List Probe Locations, Look Up All DNS Records, Look Up Reverse DNS (PTR), Look Up Single DNS Record, Pre-Check Zone on Nameserver, Test DNS Resolver Speed, Validate DNSSEC |
-| **Email** | Analyse DMARC Report XML, Analyse Email Headers, Check BIMI, Check Blacklists (DNSBL), Check Bulk Sender Compliance, Check DKIM, Check DMARC, Check MTA-STS, Check SPF, Check TLS-RPT, Generate Email Auth Record, Get Domain Email Score, Look Up MX Records |
+| **Email** | Analyse DMARC Report (`.xml`, `.gz`, `.zip` binary or pasted XML), Analyse Email Headers, Check BIMI, Check Blacklists (DNSBL), Check Bulk Sender Compliance, Check DKIM, Check DMARC, Check MTA-STS, Check SPF, Check TLS-RPT, Generate Email Auth Record, Get Domain Email Score, Look Up MX Records |
 | **Network & Ownership** | Check Domain Age & Expiry, Check Domain Availability, Look Up BGP / ASN, Look Up Bulk IPs, Look Up Domain WHOIS / RDAP, Look Up IP Geolocation, Look Up IP WHOIS / RDAP, Poll Pending ASN Parts |
 
-Active probe tools that send direct traffic to a target (ping, traceroute, port checks, live HTTP/TLS/SMTP probes, and full health check) are currently website-only and are intentionally excluded so workflows never hit `403` errors. Browser-session or redundant tools (`browser-net`, `dns-leak`, `my-ip`, `reverse-ip`) are also excluded.
+### Workflow Highlights
+
+- **Dynamic Probe Region picker**: Global DNS operations load live probe locations and continent shortcuts (`@EU`, `@NA`, `@OC`, etc.) directly from `GET /v1/probes`.
+- **Direct DMARC attachment ingestion**: Wire Gmail, IMAP, or Read Binary File nodes straight into **Analyse DMARC Report** in Binary File mode (supports `.xml`, `.gz`, `.xml.gz`, and `.zip` with automatic decompression and XXE/archive-bomb protection).
+- **Structured Email Auth Record generator**: Typed fields per record type (`SPF`, `DMARC`, `DKIM`, `BIMI`, `MTA-STS`); DKIM private keys are never generated on middle.network servers.
+- **Local IEEE OUI MAC vendor lookup**: Instant vendor, country, and hardware category lookups without external API throttling.
+
+Active probe tools that send live traffic to targets (ping, traceroute, port checks, live HTTP/TLS/SMTP probes, and full health check) require a paid plan and are intentionally excluded from this release so every operation in the node works out of the box with a free API key.
 
 ## Using with n8n AI Agents
 
