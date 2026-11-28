@@ -2,6 +2,11 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.2.1 (2026-11-28)
+
+- Expanded `MiddleNetwork.node.json` codex `alias` keywords to cover all 44 live operations 1-to-1 (`MTA-STS`, `TLS-RPT`, `BIMI`, `DNSSEC`, `PTR`, `rDNS`, `nslookup`, `dig`, `RBL`, `Spamhaus`, `RPKI`, `Peering`, `MAC`, `OUI`, `EUI-64`, `SLAAC`, `Punycode`, `IDN`, `JA3`, `X.509`, `CSR`, `PEM`, `JWT`, `Base64`, `User-Agent`, `Epoch`, `TTL`, `ARC`, `RUA`, `Domain Age`, and more) so every tool is directly discoverable in the n8n Nodes Panel search
+- Automated codex `alias` generation inside `scripts/generate-from-openapi.mjs` so search keywords stay synced with live operations
+
 ## 0.2.0 (2026-11-28)
 
 - Added live **Probe Region Names or IDs** multi-select dropdown (`getProbeRegions` backed by `GET /v1/probes`) on all global DNS operations

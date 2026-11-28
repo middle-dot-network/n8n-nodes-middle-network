@@ -15,6 +15,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_SPEC = 'https://api.middle.network/v1/openapi.json';
 const OUT_FILE = path.join(ROOT, 'nodes', 'MiddleNetwork', 'generatedOperations.ts');
+const CODEX_FILE = path.join(ROOT, 'nodes', 'MiddleNetwork', 'MiddleNetwork.node.json');
+
+// High-level domain terms kept alongside per-tool aliases in MiddleNetwork.node.json.
+const BASE_ALIASES = ['Network', 'Email Deliverability'];
 
 // Browser-session or redundant tools that are not meaningful inside headless n8n workflows:
 // - browser-net, dns-leak: require an interactive browser session
@@ -31,7 +35,7 @@ const RESOURCES = [
 	{ value: 'network', name: 'Network & Ownership' },
 ];
 
-// Explicit mapping of each open (free-key) tool id -> { resource, name, action, multiline? }.
+// Explicit mapping of each open (free-key) tool id -> { resource, name, action, multiline?, aliases? }.
 const TOOL_META = {
 	// Certificate & TLS
 	'cert-decoder': {
@@ -39,16 +43,19 @@ const TOOL_META = {
 		name: 'Decode Certificate or CSR',
 		action: 'Decode a PEM certificate or CSR',
 		multiline: ['text'],
+		aliases: ['PEM', 'CSR', 'X.509', 'SSL', 'TLS'],
 	},
 	'ct-logs': {
 		resource: 'certificate',
 		name: 'Search Certificate Transparency Logs',
 		action: 'Search certificate transparency logs for a domain',
+		aliases: ['Certificate Transparency', 'CT Logs'],
 	},
 	ja4: {
 		resource: 'certificate',
 		name: 'Decode JA4 Fingerprint',
 		action: 'Decode a JA4 or JA4+ fingerprint',
+		aliases: ['JA4', 'JA3', 'TLS Fingerprint'],
 	},
 
 	// Converter & Decoder
@@ -57,41 +64,49 @@ const TOOL_META = {
 		name: 'Encode or Decode Text',
 		action: 'Encode or decode Base64, URL, Hex, or JWT text',
 		multiline: ['text'],
+		aliases: ['Base64', 'JWT', 'Hex', 'URL Encode'],
 	},
 	'ip-convert': {
 		resource: 'converter',
 		name: 'Convert IP Address Format',
 		action: 'Convert an IP address between decimal, hex, binary, and IPv6 forms',
+		aliases: ['IPv4', 'IPv6'],
 	},
 	'mac-ipv6': {
 		resource: 'converter',
 		name: 'Convert MAC to IPv6',
 		action: 'Convert a MAC address to an EUI-64 IPv6 address',
+		aliases: ['EUI-64', 'SLAAC'],
 	},
 	'mac-vendor': {
 		resource: 'converter',
 		name: 'Look Up MAC Vendor',
 		action: 'Look up the IEEE OUI hardware vendor, country, and category for a MAC address',
+		aliases: ['MAC', 'OUI'],
 	},
 	punycode: {
 		resource: 'converter',
 		name: 'Convert Punycode / IDN',
 		action: 'Convert between Unicode domain names and Punycode',
+		aliases: ['Punycode', 'IDN'],
 	},
 	subnet: {
 		resource: 'converter',
 		name: 'Calculate Subnet / CIDR',
 		action: 'Calculate subnet masks, ranges, and usable hosts for a CIDR block',
+		aliases: ['Subnet', 'CIDR', 'Netmask'],
 	},
 	'time-convert': {
 		resource: 'converter',
 		name: 'Convert Timestamp or TTL',
 		action: 'Convert Unix timestamps, ISO dates, or DNS TTL values',
+		aliases: ['Timestamp', 'Epoch', 'TTL'],
 	},
 	'user-agent': {
 		resource: 'converter',
 		name: 'Look Up User-Agent',
 		action: 'Identify a browser, crawler, or verified bot from a User-Agent string',
+		aliases: ['User-Agent', 'Crawler', 'Verified Bots'],
 	},
 
 	// DNS
@@ -99,57 +114,68 @@ const TOOL_META = {
 		resource: 'dns',
 		name: 'Compare Authoritative vs Cached',
 		action: 'Compare authoritative and cached DNS answers across regions',
+		aliases: ['Authoritative DNS'],
 	},
 	'dns-health': {
 		resource: 'dns',
 		name: 'Check DNS Health',
 		action: 'Run a DNS health check on a domain',
+		aliases: ['Nameserver', 'SOA'],
 	},
 	'dns-lookup': {
 		resource: 'dns',
 		name: 'Look Up All DNS Records',
 		action: 'Look up all DNS records for a domain',
+		aliases: ['DNS', 'nslookup', 'dig', 'CNAME', 'TXT', 'CAA', 'SRV'],
 	},
 	'dns-propagation': {
 		resource: 'dns',
 		name: 'Check DNS Propagation',
 		action: 'Check global DNS propagation for a domain',
+		aliases: ['Propagation'],
 	},
 	'dns-record': {
 		resource: 'dns',
 		name: 'Look Up Single DNS Record',
 		action: 'Look up a single DNS record type for a domain',
+		aliases: ['AAAA'],
 	},
 	'dns-speed': {
 		resource: 'dns',
 		name: 'Test DNS Resolver Speed',
 		action: 'Compare DNS resolver response times globally',
+		aliases: ['Resolver'],
 	},
 	dnssec: {
 		resource: 'dns',
 		name: 'Validate DNSSEC',
 		action: 'Validate DNSSEC chain and signatures for a domain',
+		aliases: ['DNSSEC', 'DNSKEY', 'DS'],
 	},
 	'reverse-dns': {
 		resource: 'dns',
 		name: 'Look Up Reverse DNS (PTR)',
 		action: 'Look up reverse DNS PTR records for an IP address',
+		aliases: ['Reverse DNS', 'rDNS', 'PTR'],
 	},
 	subdomains: {
 		resource: 'dns',
 		name: 'Find Subdomains',
 		action: 'Find discovered subdomains for a domain',
+		aliases: ['Subdomain'],
 	},
 	'zone-format': {
 		resource: 'dns',
 		name: 'Format Zone File',
 		action: 'Parse and format a DNS zone file',
 		multiline: ['text'],
+		aliases: ['Zone File', 'BIND'],
 	},
 	'zone-precheck': {
 		resource: 'dns',
 		name: 'Pre-Check Zone on Nameserver',
 		action: 'Pre-check a domain zone against new nameservers before delegation',
+		aliases: ['DNS Migration'],
 	},
 
 	// Email
@@ -157,26 +183,31 @@ const TOOL_META = {
 		resource: 'email',
 		name: 'Check BIMI',
 		action: 'Check BIMI brand indicator records for a domain',
+		aliases: ['BIMI', 'VMC'],
 	},
 	blacklist: {
 		resource: 'email',
 		name: 'Check Blacklists (DNSBL)',
 		action: 'Check an IP address or domain against email blacklists',
+		aliases: ['Blacklist', 'Blocklist', 'DNSBL', 'RBL', 'Spamhaus', 'IP Reputation'],
 	},
 	'bulk-sender': {
 		resource: 'email',
 		name: 'Check Bulk Sender Compliance',
 		action: 'Check Google and Yahoo bulk email sender compliance for a domain',
+		aliases: ['Bulk Sender'],
 	},
 	dkim: {
 		resource: 'email',
 		name: 'Check DKIM',
 		action: 'Check DKIM signing keys for a domain',
+		aliases: ['DKIM', 'DomainKeys'],
 	},
 	dmarc: {
 		resource: 'email',
 		name: 'Check DMARC',
 		action: 'Check the DMARC policy for a domain',
+		aliases: ['DMARC'],
 	},
 	'dmarc-reports': {
 		resource: 'email',
@@ -184,6 +215,7 @@ const TOOL_META = {
 		action: 'Analyse a DMARC aggregate report (.xml, .gz, .zip, or pasted XML)',
 		multiline: ['text'],
 		customDmarc: true,
+		aliases: ['DMARC Report', 'RUA'],
 	},
 	'email-generators': {
 		resource: 'email',
@@ -191,37 +223,44 @@ const TOOL_META = {
 		action: 'Generate an SPF, DMARC, DKIM, BIMI, or MTA-STS DNS record',
 		multiline: ['text', 'publicKey'],
 		customEmailGen: true,
+		aliases: ['Record Generator'],
 	},
 	'email-headers': {
 		resource: 'email',
 		name: 'Analyse Email Headers',
 		action: 'Parse email headers, hops, and authentication results',
 		multiline: ['text'],
+		aliases: ['Email Headers', 'ARC'],
 	},
 	'email-score': {
 		resource: 'email',
 		name: 'Get Domain Email Score',
 		action: 'Run an overall email deliverability score check for a domain',
+		aliases: ['Email Score'],
 	},
 	'mta-sts': {
 		resource: 'email',
 		name: 'Check MTA-STS',
 		action: 'Check MTA-STS encryption policy for a domain',
+		aliases: ['MTA-STS', 'SMTP TLS'],
 	},
 	mx: {
 		resource: 'email',
 		name: 'Look Up MX Records',
 		action: 'Look up mail exchange (MX) records for a domain',
+		aliases: ['MX', 'Mail Server'],
 	},
 	spf: {
 		resource: 'email',
 		name: 'Check SPF',
 		action: 'Check the SPF record and lookup count for a domain',
+		aliases: ['SPF', 'Sender Policy Framework'],
 	},
 	'tls-rpt': {
 		resource: 'email',
 		name: 'Check TLS-RPT',
 		action: 'Check the SMTP TLS reporting (TLS-RPT) record for a domain',
+		aliases: ['TLS-RPT', 'TLSRPT'],
 	},
 
 	// Network & Ownership
@@ -229,37 +268,44 @@ const TOOL_META = {
 		resource: 'network',
 		name: 'Look Up BGP / ASN',
 		action: 'Look up BGP and ASN details for an IP or AS number',
+		aliases: ['ASN', 'BGP', 'RPKI', 'Peering', 'Autonomous System'],
 	},
 	'bulk-ip': {
 		resource: 'network',
 		name: 'Look Up Bulk IPs',
 		action: 'Look up up to 50 IP addresses in one request',
 		multiline: ['text'],
+		aliases: ['Bulk IP'],
 	},
 	'domain-age': {
 		resource: 'network',
 		name: 'Check Domain Age & Expiry',
 		action: 'Check registration age, expiry, and registrar for a domain',
+		aliases: ['Domain Age', 'Domain Expiry'],
 	},
 	'domain-available': {
 		resource: 'network',
 		name: 'Check Domain Availability',
 		action: 'Check whether a domain name appears available or registered',
+		aliases: ['Domain Availability'],
 	},
 	geoip: {
 		resource: 'network',
 		name: 'Look Up IP Geolocation',
 		action: 'Look up geographic location and network for an IP address',
+		aliases: ['GeoIP', 'Geolocation'],
 	},
 	whois: {
 		resource: 'network',
 		name: 'Look Up Domain WHOIS / RDAP',
 		action: 'Look up WHOIS and RDAP registration records for a domain',
+		aliases: ['WHOIS', 'RDAP', 'Registrar'],
 	},
 	'whois-ip': {
 		resource: 'network',
 		name: 'Look Up IP WHOIS / RDAP',
 		action: 'Look up WHOIS and RDAP ownership records for an IP address',
+		aliases: ['Abuse Contact', 'Netblock'],
 	},
 };
 
@@ -274,6 +320,7 @@ const REFERENCE_OPS = [
 		action: 'List available global probe locations and tier limits',
 		description:
 			'List probe region IDs, cities, countries, continents, and tier caps to use with global DNS operations',
+		aliases: ['Probes'],
 		queryFields: [],
 	},
 	{
@@ -285,6 +332,7 @@ const REFERENCE_OPS = [
 		action: 'Poll cached slow RIPEstat parts for an ASN lookup',
 		description:
 			'Read cached background RIPEstat downloads (history and visibility) after Look Up BGP / ASN returns data.pending without spending daily quota',
+		aliases: ['RIPEstat'],
 		queryFields: [
 			{
 				displayName: 'AS Number',
@@ -860,6 +908,7 @@ async function main() {
 				resource: refOp.resource,
 				name: refOp.name,
 				action: refOp.action,
+				aliases: refOp.aliases || [],
 			},
 			schema: { properties: {} },
 			description: formatDescription(refOp.description),
@@ -1024,7 +1073,31 @@ export const middleNetworkProperties: INodeProperties[] = ${serialized};
 `;
 
 	await writeFile(OUT_FILE, output, 'utf8');
-	console.log(`Generated ${OUT_FILE} with ${totalOps} operations across ${RESOURCES.length} resources.`);
+
+	// Sync codex alias list in MiddleNetwork.node.json from all active operations so every tool is searchable.
+	const seenAliases = new Map();
+	const addAlias = (term) => {
+		const cleaned = cleanText(term);
+		if (!cleaned) return;
+		const key = cleaned.toLowerCase();
+		if (!seenAliases.has(key)) seenAliases.set(key, cleaned);
+	};
+	for (const term of BASE_ALIASES) addAlias(term);
+	for (const list of Object.values(toolsByResource)) {
+		for (const t of list) {
+			for (const term of t.meta.aliases || []) addAlias(term);
+		}
+	}
+	const sortedAliases = [...seenAliases.values()].sort((a, b) =>
+		a.localeCompare(b, 'en', { sensitivity: 'base' }),
+	);
+	const codex = JSON.parse(await readFile(CODEX_FILE, 'utf8'));
+	codex.alias = sortedAliases;
+	await writeFile(CODEX_FILE, `${JSON.stringify(codex, null, '\t')}\n`, 'utf8');
+
+	console.log(
+		`Generated ${OUT_FILE} with ${totalOps} operations across ${RESOURCES.length} resources and synced ${sortedAliases.length} codex aliases.`,
+	);
 }
 
 main().catch((err) => {
