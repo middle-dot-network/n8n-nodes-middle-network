@@ -383,6 +383,25 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
+				"name": "List Probe Locations",
+				"value": "list-probes",
+				"action": "List available global probe locations and tier limits",
+				"description": "List probe region IDs, cities, countries, continents, and tier caps to use with global DNS operations",
+				"routing": {
+					"request": {
+						"method": "GET",
+						"url": "/v1/probes",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
 				"name": "Look Up All DNS Records",
 				"value": "dns-lookup",
 				"action": "Look up all DNS records for a domain",
@@ -817,28 +836,6 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Get Caller IP & ISP",
-				"value": "my-ip",
-				"action": "Get the egress IP address and ISP seen by middle.network",
-				"description": "Your public IPv4 and IPv6, ISP and location",
-				"routing": {
-					"request": {
-						"method": "POST",
-						"url": "/v1/tools/my-ip",
-						"returnFullResponse": true,
-						"ignoreHttpStatusErrors": true,
-						"body": {
-							"input": {}
-						}
-					},
-					"output": {
-						"postReceive": [
-							handleMiddleNetworkResponse
-						]
-					}
-				}
-			},
-			{
 				"name": "Look Up BGP / ASN",
 				"value": "asn",
 				"action": "Look up BGP and ASN details for an IP or AS number",
@@ -934,14 +931,14 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"name": "Look Up Reverse IP",
-				"value": "reverse-ip",
-				"action": "Look up reverse IP hostnames for an IP address",
-				"description": "Find the reverse DNS names published for an IP address",
+				"name": "Poll Pending ASN Parts",
+				"value": "asn-parts",
+				"action": "Poll cached slow RIPEstat parts for an ASN lookup",
+				"description": "Read cached background RIPEstat downloads (history and visibility) after Look Up BGP / ASN returns data.pending without spending daily quota",
 				"routing": {
 					"request": {
-						"method": "POST",
-						"url": "/v1/tools/reverse-ip",
+						"method": "GET",
+						"url": "/v1/asn/parts",
 						"returnFullResponse": true,
 						"ignoreHttpStatusErrors": true
 					},
@@ -1186,6 +1183,40 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"property": "input.text"
 			}
 		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"converter"
+				],
+				"operation": [
+					"time-convert"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Time Zone",
+				"name": "timezone",
+				"type": "string",
+				"default": "",
+				"placeholder": "UTC",
+				"description": "Optional IANA time zone (such as America/New_York or Australia/Sydney) to format alongside UTC. Defaults to UTC.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.timezone",
+						"value": "={{$value || undefined}}"
+					}
+				}
+			}
+		]
 	},
 	{
 		"displayName": "Text",
@@ -1985,7 +2016,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 						"value": "yandex"
 					}
 				],
-				"default": "114dns",
+				"default": "authoritative",
 				"description": "A second resolver to ask at the same time, so the answers can be compared side by side",
 				"routing": {
 					"send": {
@@ -2137,7 +2168,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 						"value": "yandex"
 					}
 				],
-				"default": "114dns",
+				"default": "cloudflare",
 				"description": "Which resolver to ask: a public resolver key, or \"authoritative\" for the domain's own nameserver. Leave out for our default.",
 				"routing": {
 					"send": {
@@ -2302,7 +2333,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 						"value": "yandex"
 					}
 				],
-				"default": "114dns",
+				"default": "cloudflare",
 				"description": "Which resolver to ask: a public resolver key, or \"authoritative\". Leave out for our default.",
 				"routing": {
 					"send": {
@@ -2627,7 +2658,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"default": "",
 		"placeholder": "<?xml version=\"1.0\"?><feedback><report_metadata><org_name>google.com</org_name><",
-		"description": "One DMARC aggregate report (the XML inside the .xml, .zip or .gz file)",
+		"description": "One DMARC aggregate report (the uncompressed XML from the .xml, .zip or .gz file)",
 		"routing": {
 			"send": {
 				"type": "body",
@@ -2932,11 +2963,8 @@ export const middleNetworkProperties: INodeProperties[] = [
 		}
 	},
 	{
-		"displayName": "Additional Fields",
-		"name": "additionalFields",
-		"type": "collection",
-		"placeholder": "Add Field",
-		"default": {},
+		"displayName": "Type",
+		"name": "type",
 		"displayOptions": {
 			"show": {
 				"resource": [
@@ -2947,72 +2975,89 @@ export const middleNetworkProperties: INodeProperties[] = [
 				]
 			}
 		},
+		"type": "options",
 		"options": [
 			{
-				"displayName": "Domain",
-				"name": "domain",
-				"type": "string",
-				"default": "",
-				"placeholder": "example.com",
-				"description": "The domain the record is for. Leave out for example.com.",
-				"routing": {
-					"send": {
-						"type": "body",
-						"property": "input.domain",
-						"value": "={{$value || undefined}}"
-					}
-				}
+				"name": "BIMI",
+				"value": "bimi"
 			},
 			{
-				"displayName": "Text",
-				"name": "text",
-				"type": "string",
-				"default": "",
-				"description": "What to build it from: for SPF, the senders (include:…, IPs or domains) and an optional policy such as ~all",
-				"routing": {
-					"send": {
-						"type": "body",
-						"property": "input.text",
-						"value": "={{$value || undefined}}"
-					}
-				}
+				"name": "DKIM",
+				"value": "dkim"
 			},
 			{
-				"displayName": "Type",
-				"name": "type",
-				"type": "options",
-				"options": [
-					{
-						"name": "BIMI",
-						"value": "bimi"
-					},
-					{
-						"name": "DKIM",
-						"value": "dkim"
-					},
-					{
-						"name": "DMARC",
-						"value": "dmarc"
-					},
-					{
-						"name": "MTA-STS",
-						"value": "mta-sts"
-					},
-					{
-						"name": "SPF",
-						"value": "spf"
-					}
-				],
-				"default": "spf",
-				"description": "Which record to build",
-				"routing": {
-					"send": {
-						"type": "body",
-						"property": "input.type"
-					}
-				}
+				"name": "DMARC",
+				"value": "dmarc"
+			},
+			{
+				"name": "MTA-STS",
+				"value": "mta-sts"
+			},
+			{
+				"name": "SPF",
+				"value": "spf"
 			}
-		]
+		],
+		"default": "spf",
+		"description": "Which record to build",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.type"
+			}
+		}
+	},
+	{
+		"displayName": "Domain",
+		"name": "domain",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "The domain the record is for. Leave out for example.com.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.domain",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "Text",
+		"name": "text",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				]
+			}
+		},
+		"type": "string",
+		"typeOptions": {
+			"rows": 5
+		},
+		"default": "",
+		"description": "Generator inputs by type: spf = senders (include:..., IPs or domains) and policy (~all, -all); dmarc = semicolon- or newline-separated key=value pairs (p=reject; rua=dmarc@example.com; adkim=s); bimi = l=<svg-url>; a=<vmc-url>; dkim = selector=<name>; mta-sts = space- or comma-separated MX hosts (leave out to read live MX)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.text",
+				"value": "={{$value || undefined}}"
+			}
+		}
 	},
 	{
 		"displayName": "Domain",
@@ -3192,7 +3237,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			"rows": 5
 		},
 		"default": "",
-		"description": "IP addresses, one per line, or any text that contains them (up to 50 are looked up)",
+		"description": "IP addresses, one per line, or any text that contains them (first 20,000 characters scanned; up to 50 distinct IPs looked up)",
 		"routing": {
 			"send": {
 				"type": "body",
@@ -3276,28 +3321,71 @@ export const middleNetworkProperties: INodeProperties[] = [
 		}
 	},
 	{
-		"displayName": "IP Address",
-		"name": "ip",
+		"displayName": "AS Number",
+		"name": "asn",
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "AS13335",
+		"description": "AS number to check, with or without the AS prefix (for example AS13335 or 13335)",
+		"routing": {
+			"send": {
+				"type": "query",
+				"property": "asn"
+			}
+		},
 		"displayOptions": {
 			"show": {
 				"resource": [
 					"network"
 				],
 				"operation": [
-					"reverse-ip"
+					"asn-parts"
+				]
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"asn-parts"
 				]
 			}
 		},
-		"required": true,
-		"type": "string",
-		"default": "",
-		"placeholder": "8.8.8.8",
-		"description": "An IP address, or a domain whose address is used",
-		"routing": {
-			"send": {
-				"type": "body",
-				"property": "input.ip"
+		"options": [
+			{
+				"displayName": "Parts",
+				"name": "parts",
+				"type": "multiOptions",
+				"options": [
+					{
+						"name": "History",
+						"value": "history"
+					},
+					{
+						"name": "Visibility",
+						"value": "visibility"
+					}
+				],
+				"default": [],
+				"description": "Which cached parts to check. Leave empty to check both history and visibility.",
+				"routing": {
+					"send": {
+						"type": "query",
+						"property": "parts",
+						"value": "={{$value.length ? $value.join(\",\") : undefined}}"
+					}
+				}
 			}
-		}
+		]
 	}
 ];

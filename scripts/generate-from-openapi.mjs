@@ -16,8 +16,11 @@ const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_SPEC = 'https://api.middle.network/v1/openapi.json';
 const OUT_FILE = path.join(ROOT, 'nodes', 'MiddleNetwork', 'generatedOperations.ts');
 
-// Browser-session helper tools that are not meaningful inside headless n8n workflows.
-const EXCLUDED_TOOLS = new Set(['browser-net', 'dns-leak']);
+// Browser-session or redundant tools that are not meaningful inside headless n8n workflows:
+// - browser-net, dns-leak: require an interactive browser session
+// - my-ip: returns the n8n runner's single-stack egress IP rather than a target or end-user IP
+// - reverse-ip: PTR-only duplicate of reverse-dns (does not enumerate co-hosted domains)
+const EXCLUDED_TOOLS = new Set(['browser-net', 'dns-leak', 'my-ip', 'reverse-ip']);
 
 // Clean resource taxonomy (alphabetized by display name).
 const RESOURCES = [
@@ -185,6 +188,8 @@ const TOOL_META = {
 		resource: 'email',
 		name: 'Generate Email Auth Record',
 		action: 'Generate an SPF, DMARC, DKIM, BIMI, or MTA-STS record',
+		multiline: ['text'],
+		promoteFields: ['type', 'domain', 'text'],
 	},
 	'email-headers': {
 		resource: 'email',
@@ -245,16 +250,6 @@ const TOOL_META = {
 		name: 'Look Up IP Geolocation',
 		action: 'Look up geographic location and network for an IP address',
 	},
-	'my-ip': {
-		resource: 'network',
-		name: 'Get Caller IP & ISP',
-		action: 'Get the egress IP address and ISP seen by middle.network',
-	},
-	'reverse-ip': {
-		resource: 'network',
-		name: 'Look Up Reverse IP',
-		action: 'Look up reverse IP hostnames for an IP address',
-	},
 	whois: {
 		resource: 'network',
 		name: 'Look Up Domain WHOIS / RDAP',
@@ -265,6 +260,75 @@ const TOOL_META = {
 		name: 'Look Up IP WHOIS / RDAP',
 		action: 'Look up WHOIS and RDAP ownership records for an IP address',
 	},
+};
+
+// Non-tool GET reference operations useful in workflows (probe discovery and slow ASN part polling).
+const REFERENCE_OPS = [
+	{
+		id: 'list-probes',
+		route: '/v1/probes',
+		method: 'GET',
+		resource: 'dns',
+		name: 'List Probe Locations',
+		action: 'List available global probe locations and tier limits',
+		description:
+			'List probe region IDs, cities, countries, continents, and tier caps to use with global DNS operations',
+		queryFields: [],
+	},
+	{
+		id: 'asn-parts',
+		route: '/v1/asn/parts',
+		method: 'GET',
+		resource: 'network',
+		name: 'Poll Pending ASN Parts',
+		action: 'Poll cached slow RIPEstat parts for an ASN lookup',
+		description:
+			'Read cached background RIPEstat downloads (history and visibility) after Look Up BGP / ASN returns data.pending without spending daily quota',
+		queryFields: [
+			{
+				displayName: 'AS Number',
+				name: 'asn',
+				required: true,
+				type: 'string',
+				default: '',
+				placeholder: 'AS13335',
+				description: 'AS number to check, with or without the AS prefix (for example AS13335 or 13335)',
+				routing: {
+					send: {
+						type: 'query',
+						property: 'asn',
+					},
+				},
+			},
+		],
+		optionalQueryFields: [
+			{
+				displayName: 'Parts',
+				name: 'parts',
+				type: 'multiOptions',
+				options: [
+					{ name: 'History', value: 'history' },
+					{ name: 'Visibility', value: 'visibility' },
+				],
+				default: [],
+				description: 'Which cached parts to check. Leave empty to check both history and visibility.',
+				routing: {
+					send: {
+						type: 'query',
+						property: 'parts',
+						value: '={{$value.length ? $value.join(",") : undefined}}',
+					},
+				},
+			},
+		],
+	},
+];
+
+// Sensible defaults for optional enum fields that have no explicit default in the OpenAPI schema
+// (prevents alphabetical sorting from selecting regional resolvers such as 114dns).
+const PREFERRED_ENUM_DEFAULTS = {
+	resolver: 'cloudflare',
+	compare: 'authoritative',
 };
 
 const ENUM_LABELS = {
@@ -318,6 +382,7 @@ const FIELD_LABELS = {
 	selector: 'DKIM Selector',
 	ns: 'Nameserver',
 	prefix: 'IPv6 Prefix',
+	timezone: 'Time Zone',
 };
 
 function cleanText(raw) {
@@ -439,10 +504,13 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions }
 				value: v,
 			})),
 		);
+		const preferred = PREFERRED_ENUM_DEFAULTS[key];
 		const def =
 			prop.default != null && prop.enum.includes(prop.default)
 				? prop.default
-				: options[0].value;
+				: preferred && prop.enum.includes(preferred)
+					? preferred
+					: options[0].value;
 		return {
 			...base,
 			type: 'options',
@@ -568,6 +636,24 @@ async function main() {
 		);
 	}
 
+	for (const refOp of REFERENCE_OPS) {
+		toolsByResource[refOp.resource].push({
+			id: refOp.id,
+			route: refOp.route,
+			method: refOp.method,
+			cost: 0,
+			meta: {
+				resource: refOp.resource,
+				name: refOp.name,
+				action: refOp.action,
+			},
+			schema: { properties: {} },
+			description: formatDescription(refOp.description),
+			queryFields: refOp.queryFields || [],
+			optionalQueryFields: refOp.optionalQueryFields || [],
+		});
+	}
+
 	const properties = [];
 
 	// 1. Resource selector
@@ -589,6 +675,7 @@ async function main() {
 		if (!tools.length) continue;
 
 		const opOptions = tools.map((t) => {
+			const method = t.method || 'POST';
 			const hasRequired = (t.schema.required || []).length > 0;
 			return {
 				name: t.meta.name,
@@ -597,11 +684,11 @@ async function main() {
 				description: t.description,
 				routing: {
 					request: {
-						method: 'POST',
+						method,
 						url: t.route,
 						returnFullResponse: true,
 						ignoreHttpStatusErrors: true,
-						...(!hasRequired ? { body: { input: {} } } : {}),
+						...(method === 'POST' && !hasRequired ? { body: { input: {} } } : {}),
 					},
 					output: {
 						postReceive: ['__HANDLE_RESPONSE__'],
@@ -625,21 +712,44 @@ async function main() {
 		});
 
 		for (const t of tools) {
-			const reqSet = new Set(t.schema.required || []);
-			const multilineSet = new Set(t.meta.multiline || []);
-			const entries = Object.entries(t.schema.properties || {});
 			const show = {
 				resource: [res.value],
 				operation: [t.id],
 			};
 
-			const requiredEntries = entries.filter(([k]) => reqSet.has(k));
-			const optionalEntries = entries.filter(([k]) => !reqSet.has(k));
+			if (t.method === 'GET') {
+				for (const field of t.queryFields || []) {
+					fieldProperties.push({
+						...field,
+						displayOptions: { show },
+					});
+				}
+				if ((t.optionalQueryFields || []).length > 0) {
+					fieldProperties.push({
+						displayName: 'Additional Fields',
+						name: 'additionalFields',
+						type: 'collection',
+						placeholder: 'Add Field',
+						default: {},
+						displayOptions: { show },
+						options: sortByDisplayName(t.optionalQueryFields),
+					});
+				}
+				continue;
+			}
 
-			for (const [k, prop] of requiredEntries) {
+			const reqSet = new Set(t.schema.required || []);
+			const promoteSet = new Set(t.meta.promoteFields || []);
+			const multilineSet = new Set(t.meta.multiline || []);
+			const entries = Object.entries(t.schema.properties || {});
+
+			const topEntries = entries.filter(([k]) => reqSet.has(k) || promoteSet.has(k));
+			const optionalEntries = entries.filter(([k]) => !reqSet.has(k) && !promoteSet.has(k));
+
+			for (const [k, prop] of topEntries) {
 				fieldProperties.push(
 					buildFieldProperty(k, prop, {
-						required: true,
+						required: reqSet.has(k),
 						isMultiline: multilineSet.has(k),
 						displayOptions: { show },
 					}),
