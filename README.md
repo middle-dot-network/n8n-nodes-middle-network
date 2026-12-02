@@ -1,6 +1,6 @@
 # n8n-nodes-middle-network
 
-Official [n8n](https://n8n.io/) community node for [middle.network](https://middle.network/) - DNS, email authentication (SPF, DKIM, DMARC, blacklists), WHOIS/RDAP, ASN, certificate transparency, and network decoder checks, with both plain-English and technical results.
+Official [n8n](https://n8n.io/) community node for [middle.network](https://middle.network/) - DNS, email authentication (SPF, DKIM, DMARC, MTA-STS, DANE, SMTP, blacklists, DMARC/TLS-RPT reports), HTTP/TLS, website, bot verification, global ping/traceroute/MTR, WHOIS/RDAP, ASN, certificate transparency, and network decoder checks, with both plain-English and technical results.
 
 Works in standard n8n workflows and as an **AI Agent tool** (`usableAsTool: true`).
 
@@ -18,7 +18,7 @@ You can revoke or rotate keys anytime at [middle.network/account/api-keys](https
 - **1,000 cost units per UTC day** (resets at midnight UTC)
 - **120 cost units per minute** (burst up to 60)
 - **4 concurrent requests** per key
-- Converters/decoders cost 1 unit, standard lookups cost 2, global probe checks cost 3, and bulk IP lookups cost 8.
+- Converters/decoders cost 1 unit, standard lookups cost 2, global probe checks cost 3, bulk/multi-hop tools cost 4 to 10, and the all-in-one Domain Health Check costs 15.
 
 ## Installation
 
@@ -28,9 +28,9 @@ You can revoke or rotate keys anytime at [middle.network/account/api-keys](https
 2. Select **Install a community node**.
 3. Enter `n8n-nodes-middle-network`, accept the prompt, and click **Install**.
 
-## Operations (44 Tools Across 5 Resources)
+## Operations (74 Tools Across 6 Resources)
 
-Every tool operation works with a free self-serve API key and returns the consistent middle.network `ToolResult` JSON shape:
+Every operation works out of the box with a free self-serve API key and returns the consistent middle.network `ToolResult` JSON shape:
 
 - `status`: `pass`, `warn`, `fail`, `info`, or `error`
 - `summary.plain` and `summary.tech`: plain-English and technical summaries
@@ -40,24 +40,24 @@ Every tool operation works with a free self-serve API key and returns the consis
 
 | Resource | Operations |
 | --- | --- |
-| **Certificate & TLS** | Decode Certificate or CSR, Decode JA4 Fingerprint, Search Certificate Transparency Logs |
+| **Certificate & TLS** | Check HTTP/2, HTTP/3 & TLS Support, Decode Certificate or CSR, Decode JA4 Fingerprint, Inspect SSL / TLS Certificate, Search Certificate Transparency Logs |
 | **Converter & Decoder** | Calculate Subnet / CIDR, Convert IP Address Format, Convert MAC to IPv6, Convert Punycode / IDN, Convert Timestamp or TTL, Encode or Decode Text, Look Up MAC Vendor, Look Up User-Agent |
 | **DNS** | Check DNS Health, Check DNS Propagation, Compare Authoritative vs Cached, Find Subdomains, Format Zone File, List Probe Locations, Look Up All DNS Records, Look Up Reverse DNS (PTR), Look Up Single DNS Record, Pre-Check Zone on Nameserver, Test DNS Resolver Speed, Validate DNSSEC |
-| **Email** | Analyse DMARC Report (`.xml`, `.gz`, `.zip` binary or pasted XML), Analyse Email Headers, Check BIMI, Check Blacklists (DNSBL), Check Bulk Sender Compliance, Check DKIM, Check DMARC, Check MTA-STS, Check SPF, Check TLS-RPT, Generate Email Auth Record, Get Domain Email Score, Look Up MX Records |
-| **Network & Ownership** | Check Domain Age & Expiry, Check Domain Availability, Look Up BGP / ASN, Look Up Bulk IPs, Look Up Domain WHOIS / RDAP, Look Up IP Geolocation, Look Up IP WHOIS / RDAP, Poll Pending ASN Parts |
+| **Email** | Analyse DMARC Report (`.xml`, `.gz`, `.zip` binary or pasted XML), Analyse Email Headers, Analyse TLS-RPT Report (`.json`, `.gz`, `.zip` binary or pasted JSON), Check BIMI, Check Blacklists (DNSBL), Check Bulk Sender Compliance, Check DANE / TLSA, Check DKIM, Check DMARC, Check MTA-STS, Check SPF, Check TLS-RPT, Generate Email Auth Record, Get Domain Email Score, Look Up MX Records, Test SMTP & STARTTLS |
+| **Network & Ownership** | Check Domain Age & Expiry, Check Domain Availability, Check Open TCP Ports, Look Up BGP / ASN, Look Up Bulk IPs, Look Up Domain WHOIS / RDAP, Look Up IP Geolocation, Look Up IP WHOIS / RDAP, Poll Pending ASN Parts, Run Domain Health Check, Run Domain Report, Run ICMP Ping, Run MTR Path Test, Run TCP Ping, Run TCP Traceroute, Run Traceroute, Scan Common Service Ports, Test Path MTU |
+| **Website** | Check Bot Operator Directory, Check Global Geo-Blocking, Check HTTP & Timing, Check Meta Tags & Broken Links, Check robots.txt & Crawler Files, Check Web Bot Auth, Check Website Uptime, Check Bulk Redirects, Detect Website Technologies, Grade Security Headers, Scan for Hostile Payloads, Test & Lint robots.txt, Test Website Speed & Assets, Trace Redirect Chain, Validate XML Sitemap |
 
 ### Workflow Highlights
 
-- **Dynamic Probe Region picker**: Global DNS operations load live probe locations and continent shortcuts (`@EU`, `@NA`, `@OC`, etc.) directly from `GET /v1/probes`.
-- **Direct DMARC attachment ingestion**: Wire Gmail, IMAP, or Read Binary File nodes straight into **Analyse DMARC Report** in Binary File mode (supports `.xml`, `.gz`, `.xml.gz`, and `.zip` with automatic decompression and XXE/archive-bomb protection).
+- **All-in-One Domain Health Check**: Run `GET /v1/health?format=json` directly from n8n to score DNS, email authentication, website HTTP/security headers, TLS, network routing, and WHOIS/ownership in one step.
+- **Dynamic Probe Region picker**: Global DNS, HTTP, uptime, geoblock, ping, traceroute, MTR, and port operations load live canonical `<country>-<city>` probe locations (`au-sydney`, `gb-london`, `de-frankfurt`, etc.) and continent shortcuts (`@EU`, `@NA`, `@OC`, etc.) directly from `GET /v1/probes`.
+- **Direct DMARC & TLS-RPT attachment ingestion**: Wire Gmail, IMAP, or Read Binary File nodes straight into **Analyse DMARC Report** (`.xml`, `.gz`, `.xml.gz`, `.zip`) or **Analyse TLS-RPT Report** (`.json`, `.json.gz`, `.gz`, `.zip`) in Binary File mode with automatic decompression and XXE/archive-bomb protection.
 - **Structured Email Auth Record generator**: Typed fields per record type (`SPF`, `DMARC`, `DKIM`, `BIMI`, `MTA-STS`); DKIM private keys are never generated on middle.network servers.
 - **Local IEEE OUI MAC vendor lookup**: Instant vendor, country, and hardware category lookups without external API throttling.
 
-Active probe tools that send live traffic to targets (ping, traceroute, port checks, live HTTP/TLS/SMTP probes, and full health check) require a paid plan and are intentionally excluded from this release so every operation in the node works out of the box with a free API key.
-
 ## Using with n8n AI Agents
 
-This node sets `usableAsTool: true`, so you can attach it directly to an n8n **AI Agent** node as a tool (for example, letting an agent inspect SPF/DKIM/DMARC records, check blacklists, or look up WHOIS/ASN ownership during triage).
+This node sets `usableAsTool: true`, so you can attach it directly to an n8n **AI Agent** node as a tool (for example, letting an agent run a Domain Health Check, inspect SPF/DKIM/DMARC records, check HTTP geoblocking, verify SSL certificates, or look up WHOIS/ASN ownership during triage).
 
 ## Development & Regenerating from OpenAPI
 

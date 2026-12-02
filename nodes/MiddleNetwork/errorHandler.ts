@@ -153,7 +153,32 @@ export async function prepareDmarcReportRequest(
 	this: IExecuteSingleFunctions,
 	requestOptions: IHttpRequestOptions,
 ): Promise<IHttpRequestOptions> {
-	const inputMode = (this.getNodeParameter('dmarcInputMode', 'binary') as string) || 'binary';
+	return prepareReportFileRequest.call(this, requestOptions, {
+		modeParam: 'dmarcInputMode',
+		textLabel: 'DMARC XML text',
+	});
+}
+
+/**
+ * Prepares POST /v1/tools/tls-rpt-reports requests so users can pass either an n8n binary
+ * attachment (.json, .json.gz, .gz, or .zip), raw pasted JSON, or a base64 file string.
+ */
+export async function prepareTlsRptReportRequest(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	return prepareReportFileRequest.call(this, requestOptions, {
+		modeParam: 'tlsRptInputMode',
+		textLabel: 'TLS-RPT JSON text',
+	});
+}
+
+async function prepareReportFileRequest(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+	opts: { modeParam: string; textLabel: string },
+): Promise<IHttpRequestOptions> {
+	const inputMode = (this.getNodeParameter(opts.modeParam, 'binary') as string) || 'binary';
 	const input: IDataObject = {};
 
 	if (inputMode === 'binary') {
@@ -182,7 +207,7 @@ export async function prepareDmarcReportRequest(
 		if (!text) {
 			throw new NodeOperationError(
 				this.getNode(),
-				'DMARC XML text is required when Input Mode is Raw XML Text.',
+				`${opts.textLabel} is required when Input Mode is Raw Text.`,
 			);
 		}
 		input.text = text;
