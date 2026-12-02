@@ -2,6 +2,14 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.3.0 (2026-12-02)
+
+- Expanded the node from 44 to **74 operations across 6 resources** (`Certificate & TLS`, `Converter & Decoder`, `DNS`, `Email`, `Network & Ownership`, and `Website`), all working out of the box with a free self-serve API key
+- Added **Run Domain Health Check** (`GET /v1/health?format=json`) with optional `sections`, `regions`, and `tz` parameters
+- Added **Analyse TLS-RPT Report** with direct n8n binary attachment ingestion (`.json`, `.json.gz`, `.gz`, `.zip`), pasted JSON, or base64 input
+- Added live Website, HTTP/TLS, Bot Verification, and Global Network operations: **Check HTTP & Timing**, **Check Website Uptime**, **Check Global Geo-Blocking**, **Grade Security Headers**, **Trace Redirect Chain**, **Check Bulk Redirects**, **Inspect SSL / TLS Certificate**, **Check HTTP/2, HTTP/3 & TLS Support**, **Test Website Speed & Assets**, **Detect Website Technologies**, **Check robots.txt & Crawler Files**, **Test & Lint robots.txt**, **Validate XML Sitemap**, **Check Meta Tags & Broken Links**, **Scan for Hostile Payloads**, **Check Web Bot Auth**, **Check Bot Operator Directory**, **Test SMTP & STARTTLS**, **Check DANE / TLSA**, **Run Domain Report**, **Run ICMP Ping**, **Run TCP Ping**, **Run Traceroute**, **Run TCP Traceroute**, **Run MTR Path Test**, **Check Open TCP Ports**, **Scan Common Service Ports**, and **Test Path MTU**
+- Synced dynamic probe picker and operation metadata with canonical `<country>-<city>` probe location IDs (`au-sydney`, `gb-london`, `de-frankfurt`, etc.) and expanded codex search aliases to 166 terms
+
 ## 0.2.1 (2026-11-28)
 
 - Expanded `MiddleNetwork.node.json` codex `alias` keywords to cover all 44 live operations 1-to-1 (`MTA-STS`, `TLS-RPT`, `BIMI`, `DNSSEC`, `PTR`, `rDNS`, `nslookup`, `dig`, `RBL`, `Spamhaus`, `RPKI`, `Peering`, `MAC`, `OUI`, `EUI-64`, `SLAAC`, `Punycode`, `IDN`, `JA3`, `X.509`, `CSR`, `PEM`, `JWT`, `Base64`, `User-Agent`, `Epoch`, `TTL`, `ARC`, `RUA`, `Domain Age`, and more) so every tool is directly discoverable in the n8n Nodes Panel search

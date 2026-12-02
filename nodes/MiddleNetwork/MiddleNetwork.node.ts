@@ -12,7 +12,6 @@ interface ProbeLocation {
 	city?: string;
 	country?: string;
 	continent?: string;
-	vm?: boolean;
 }
 
 interface ProbesResponse {
@@ -41,7 +40,7 @@ export class MiddleNetwork implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Run DNS, email authentication (SPF, DKIM, DMARC, blacklists), WHOIS/RDAP, ASN, certificate transparency, and network decoder checks with plain-English and technical results',
+			'Run DNS, email authentication, HTTP/TLS, website, bot verification, ping/traceroute, WHOIS/RDAP, ASN, and network decoder checks with plain-English and technical results',
 		defaults: {
 			name: 'middle.network',
 		},

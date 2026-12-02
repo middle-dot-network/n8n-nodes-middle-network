@@ -33,9 +33,10 @@ const RESOURCES = [
 	{ value: 'dns', name: 'DNS' },
 	{ value: 'email', name: 'Email' },
 	{ value: 'network', name: 'Network & Ownership' },
+	{ value: 'website', name: 'Website' },
 ];
 
-// Explicit mapping of each open (free-key) tool id -> { resource, name, action, multiline?, aliases? }.
+// Explicit mapping of each tool id -> { resource, name, action, multiline?, promoteFields?, aliases? }.
 const TOOL_META = {
 	// Certificate & TLS
 	'cert-decoder': {
@@ -56,6 +57,18 @@ const TOOL_META = {
 		name: 'Decode JA4 Fingerprint',
 		action: 'Decode a JA4 or JA4+ fingerprint',
 		aliases: ['JA4', 'JA3', 'TLS Fingerprint'],
+	},
+	protocols: {
+		resource: 'certificate',
+		name: 'Check HTTP/2, HTTP/3 & TLS Support',
+		action: 'Check HTTP/2, HTTP/3, TLS 1.3, and IPv6 support for a domain',
+		aliases: ['HTTP/2', 'HTTP/3', 'QUIC', 'TLS 1.3'],
+	},
+	tls: {
+		resource: 'certificate',
+		name: 'Inspect SSL / TLS Certificate',
+		action: 'Inspect live TLS certificate chain, protocol versions, and ciphers',
+		aliases: ['SSL Certificate', 'TLS Expiry', 'Cipher Suite'],
 	},
 
 	// Converter & Decoder
@@ -167,8 +180,9 @@ const TOOL_META = {
 	'zone-format': {
 		resource: 'dns',
 		name: 'Format Zone File',
-		action: 'Parse and format a DNS zone file',
+		action: 'Parse and format a BIND or Azure DNS zone file',
 		multiline: ['text'],
+		promoteFields: ['text'],
 		aliases: ['Zone File', 'BIND'],
 	},
 	'zone-precheck': {
@@ -194,8 +208,14 @@ const TOOL_META = {
 	'bulk-sender': {
 		resource: 'email',
 		name: 'Check Bulk Sender Compliance',
-		action: 'Check Google and Yahoo bulk email sender compliance for a domain',
+		action: 'Check Google, Yahoo, and Outlook bulk email sender compliance for a domain',
 		aliases: ['Bulk Sender'],
+	},
+	dane: {
+		resource: 'email',
+		name: 'Check DANE / TLSA',
+		action: 'Check DANE TLSA records and mail server certificate match',
+		aliases: ['DANE', 'TLSA'],
 	},
 	dkim: {
 		resource: 'email',
@@ -250,6 +270,12 @@ const TOOL_META = {
 		action: 'Look up mail exchange (MX) records for a domain',
 		aliases: ['MX', 'Mail Server'],
 	},
+	smtp: {
+		resource: 'email',
+		name: 'Test SMTP & STARTTLS',
+		action: 'Connect to mail servers to test SMTP banner, EHLO, and STARTTLS',
+		aliases: ['SMTP', 'STARTTLS'],
+	},
 	spf: {
 		resource: 'email',
 		name: 'Check SPF',
@@ -261,6 +287,14 @@ const TOOL_META = {
 		name: 'Check TLS-RPT',
 		action: 'Check the SMTP TLS reporting (TLS-RPT) record for a domain',
 		aliases: ['TLS-RPT', 'TLSRPT'],
+	},
+	'tls-rpt-reports': {
+		resource: 'email',
+		name: 'Analyse TLS-RPT Report',
+		action: 'Analyse an SMTP TLS-RPT report (.json, .json.gz, .gz, .zip, or pasted JSON)',
+		multiline: ['text'],
+		customTlsRpt: true,
+		aliases: ['TLS-RPT Report', 'RFC 8460'],
 	},
 
 	// Network & Ownership
@@ -289,11 +323,65 @@ const TOOL_META = {
 		action: 'Check whether a domain name appears available or registered',
 		aliases: ['Domain Availability'],
 	},
+	'domain-report': {
+		resource: 'network',
+		name: 'Run Domain Report',
+		action: 'Run a combined DNS, email, web, TLS, and ownership report for a domain',
+		aliases: ['Domain Report'],
+	},
 	geoip: {
 		resource: 'network',
 		name: 'Look Up IP Geolocation',
 		action: 'Look up geographic location and network for an IP address',
 		aliases: ['GeoIP', 'Geolocation'],
+	},
+	mtr: {
+		resource: 'network',
+		name: 'Run MTR Path Test',
+		action: 'Run a combined ping and traceroute (MTR) from global probes',
+		aliases: ['MTR', 'Packet Loss'],
+	},
+	mtu: {
+		resource: 'network',
+		name: 'Test Path MTU',
+		action: 'Measure path MTU and packet fragmentation to a host',
+		aliases: ['MTU', 'PMTU'],
+	},
+	ping: {
+		resource: 'network',
+		name: 'Run ICMP Ping',
+		action: 'Run ICMP ping latency and loss tests from global probes',
+		aliases: ['Ping', 'ICMP', 'Latency'],
+	},
+	'port-check': {
+		resource: 'network',
+		name: 'Check Open TCP Ports',
+		action: 'Check up to 10 TCP ports on a host from global probes',
+		aliases: ['Port Check', 'TCP Port'],
+	},
+	'port-scan': {
+		resource: 'network',
+		name: 'Scan Common Service Ports',
+		action: 'Scan common service ports on an authorised host to verify firewall exposure',
+		aliases: ['Port Scan', 'Open Ports'],
+	},
+	'tcp-ping': {
+		resource: 'network',
+		name: 'Run TCP Ping',
+		action: 'Measure TCP handshake latency to a host and port from global probes',
+		aliases: ['TCP Ping'],
+	},
+	'tcp-traceroute': {
+		resource: 'network',
+		name: 'Run TCP Traceroute',
+		action: 'Trace the network path to a host over a specific TCP port',
+		aliases: ['TCP Traceroute'],
+	},
+	traceroute: {
+		resource: 'network',
+		name: 'Run Traceroute',
+		action: 'Trace the network path to a host from global probes',
+		aliases: ['Traceroute', 'Network Path'],
 	},
 	whois: {
 		resource: 'network',
@@ -307,10 +395,190 @@ const TOOL_META = {
 		action: 'Look up WHOIS and RDAP ownership records for an IP address',
 		aliases: ['Abuse Contact', 'Netblock'],
 	},
+
+	// Website
+	'bot-operator': {
+		resource: 'website',
+		name: 'Check Bot Operator Directory',
+		action: 'Verify a bot operator across verified directories and Web Bot Auth keys',
+		aliases: ['Bot Operator', 'AI Crawler'],
+	},
+	'bulk-redirects': {
+		resource: 'website',
+		name: 'Check Bulk Redirects',
+		action: 'Trace redirect chains and status codes for up to 25 URLs at once',
+		multiline: ['text'],
+		aliases: ['Bulk Redirects'],
+	},
+	'crawler-files': {
+		resource: 'website',
+		name: 'Check robots.txt & Crawler Files',
+		action: 'Inspect live robots.txt, sitemap links, and llms.txt on a domain',
+		aliases: ['robots.txt', 'llms.txt'],
+	},
+	geoblock: {
+		resource: 'website',
+		name: 'Check Global Geo-Blocking',
+		action: 'Check whether a URL is geo-blocked or behaves differently across regions',
+		aliases: ['Geoblock', 'WAF'],
+	},
+	'hostile-check': {
+		resource: 'website',
+		name: 'Scan for Hostile Payloads',
+		action: 'Scan a URL for injection payloads, hidden iframes, or forced downloads',
+		aliases: ['Malicious URL', 'Phishing'],
+	},
+	http: {
+		resource: 'website',
+		name: 'Check HTTP & Timing',
+		action: 'Load a URL from global probes and inspect status, headers, and timing',
+		aliases: ['HTTP', 'Headers', 'TTFB'],
+	},
+	'is-it-down': {
+		resource: 'website',
+		name: 'Check Website Uptime',
+		action: 'Check whether a website is up or down across global probe locations',
+		aliases: ['Uptime', 'Is It Down', 'Outage'],
+	},
+	'meta-links': {
+		resource: 'website',
+		name: 'Check Meta Tags & Broken Links',
+		action: 'Inspect HTML meta tags, Open Graph tags, and broken links on a page',
+		aliases: ['Meta Tags', 'Open Graph', 'Broken Links'],
+	},
+	redirects: {
+		resource: 'website',
+		name: 'Trace Redirect Chain',
+		action: 'Trace HTTP redirect hops and detect loops for a URL',
+		aliases: ['Redirects', '301', '302'],
+	},
+	'robots-builder': {
+		resource: 'website',
+		name: 'Test & Lint robots.txt',
+		action: 'Validate and test robots.txt rules offline against search and AI crawlers',
+		multiline: ['text'],
+		aliases: ['Robots Tester', 'RFC 9309'],
+	},
+	'security-headers': {
+		resource: 'website',
+		name: 'Grade Security Headers',
+		action: 'Check HSTS, CSP, X-Frame-Options, and other HTTP security headers',
+		aliases: ['Security Headers', 'HSTS', 'CSP'],
+	},
+	sitemap: {
+		resource: 'website',
+		name: 'Validate XML Sitemap',
+		action: 'Fetch and validate a website XML sitemap and sitemap index',
+		aliases: ['Sitemap', 'SEO'],
+	},
+	'tech-detect': {
+		resource: 'website',
+		name: 'Detect Website Technologies',
+		action: 'Detect CMS, frameworks, CDN, analytics, and server stack on a URL',
+		aliases: ['Tech Stack', 'Wappalyzer', 'CDN'],
+	},
+	'web-bot-auth': {
+		resource: 'website',
+		name: 'Check Web Bot Auth',
+		action: 'Test how a URL handles signed RFC 9421 Web Bot Auth requests',
+		aliases: ['Web Bot Auth', 'RFC 9421'],
+	},
+	'web-speed': {
+		resource: 'website',
+		name: 'Test Website Speed & Assets',
+		action: 'Measure TTFB, compression, and heaviest sampled assets on a URL',
+		aliases: ['Website Speed', 'Page Speed'],
+	},
 };
 
-// Non-tool GET reference operations useful in workflows (probe discovery and slow ASN part polling).
+// Non-tool GET reference operations useful in workflows (health check, probe discovery, ASN part polling).
 const REFERENCE_OPS = [
+	{
+		id: 'health-check',
+		route: '/v1/health',
+		method: 'GET',
+		resource: 'network',
+		name: 'Run Domain Health Check',
+		action: 'Run an all-in-one Domain Health Check across DNS, email, web, TLS, network, and ownership',
+		description:
+			'Run a complete Domain Health Check returning a 0 to 100 score, plain-English and technical findings, and copy-paste fixes (15 units)',
+		aliases: ['Health Check', 'Domain Audit'],
+		staticQuery: { format: 'json' },
+		queryFields: [
+			{
+				displayName: 'Domain',
+				name: 'domain',
+				required: true,
+				type: 'string',
+				default: '',
+				placeholder: 'example.com',
+				description: 'Domain name to audit (for example example.com)',
+				routing: {
+					send: {
+						type: 'query',
+						property: 'domain',
+					},
+				},
+			},
+		],
+		optionalQueryFields: [
+			{
+				displayName: 'Probe Region Names or IDs',
+				name: 'regions',
+				type: 'multiOptions',
+				typeOptions: {
+					loadOptionsMethod: 'getProbeRegions',
+				},
+				default: [],
+				description:
+					'Choose from the list, or specify canonical <country>-<city> IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+				routing: {
+					send: {
+						type: 'query',
+						property: 'regions',
+						value: '={{$value.length ? $value.join(",") : undefined}}',
+					},
+				},
+			},
+			{
+				displayName: 'Sections',
+				name: 'sections',
+				type: 'multiOptions',
+				options: [
+					{ name: 'DNS', value: 'dns' },
+					{ name: 'Email', value: 'email' },
+					{ name: 'Network', value: 'network' },
+					{ name: 'Ownership', value: 'ownership' },
+					{ name: 'TLS', value: 'tls' },
+					{ name: 'Web', value: 'web' },
+				],
+				default: [],
+				description: 'Only run selected sections. Leave empty for the full check.',
+				routing: {
+					send: {
+						type: 'query',
+						property: 'sections',
+						value: '={{$value.length ? $value.join(",") : undefined}}',
+					},
+				},
+			},
+			{
+				displayName: 'Time Zone',
+				name: 'tz',
+				type: 'string',
+				default: '',
+				placeholder: 'Europe/London',
+				description: 'Optional IANA time zone used to choose nearest default probes when Regions is empty',
+				routing: {
+					send: {
+						type: 'query',
+						property: 'tz',
+						value: '={{$value || undefined}}',
+					},
+				},
+			},
+		],
+	},
 	{
 		id: 'list-probes',
 		route: '/v1/probes',
@@ -319,7 +587,7 @@ const REFERENCE_OPS = [
 		name: 'List Probe Locations',
 		action: 'List available global probe locations and tier limits',
 		description:
-			'List probe region IDs, cities, countries, continents, and tier caps to use with global DNS operations',
+			'List canonical <country>-<city> probe region IDs, cities, countries, continents, and tier caps to use with global operations',
 		aliases: ['Probes'],
 		queryFields: [],
 	},
@@ -378,6 +646,8 @@ const REFERENCE_OPS = [
 const PREFERRED_ENUM_DEFAULTS = {
 	resolver: 'cloudflare',
 	compare: 'authoritative',
+	method: 'GET',
+	ua: 'default',
 };
 
 const ENUM_LABELS = {
@@ -425,15 +695,42 @@ const ENUM_LABELS = {
 	d: 'DKIM Failed (d)',
 	rsa: 'RSA',
 	ed25519: 'Ed25519',
+	GET: 'GET',
+	HEAD: 'HEAD',
+	default: 'middle.network Default',
+	chrome: 'Chrome (Desktop)',
+	iphone: 'iPhone (Mobile)',
+	googlebot: 'Googlebot',
+	icmp: 'ICMP',
+	tcp443: 'TCP 443',
+	udp: 'UDP',
+	dns: 'DNS',
+	email: 'Email',
+	network: 'Network',
+	registration: 'Registration',
+	web: 'Web',
 };
 
 const FIELD_LABELS = {
 	domain: 'Domain',
 	ip: 'IP Address',
 	target: 'Target',
+	url: 'URL',
 	text: 'Text',
+	file: 'Base64 File',
+	filename: 'Filename',
 	type: 'Type',
 	types: 'Record Types',
+	method: 'HTTP Method',
+	mode: 'Probe Mode',
+	ua: 'User-Agent Preset',
+	port: 'Port',
+	ports: 'Ports',
+	count: 'Packet Count',
+	parts: 'Report Sections',
+	testUrls: 'Test URLs',
+	bots: 'Target Bots',
+	canonicalVariants: 'Check Canonical Variants',
 	resolver: 'Resolver',
 	resolvers: 'Resolvers',
 	compare: 'Compare Against Resolver',
@@ -501,7 +798,8 @@ function labelForField(key) {
 		.replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function labelForEnum(v) {
+function labelForEnum(v, key) {
+	if (key === 'fo' && v === 's') return 'SPF Failed (s)';
 	if (ENUM_LABELS[v]) return ENUM_LABELS[v];
 	if (/^[A-Z0-9]+$/.test(v)) return v;
 	return v
@@ -547,7 +845,7 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions }
 			},
 			default: [],
 			description:
-				'Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+				'Choose from the list, or specify canonical <country>-<city> IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
 			routing: {
 				send: {
 					type: 'body',
@@ -599,7 +897,7 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions }
 	if (prop.type === 'string' && Array.isArray(prop.enum)) {
 		const options = sortByName(
 			prop.enum.map((v) => ({
-				name: labelForEnum(v),
+				name: labelForEnum(v, key),
 				value: v,
 			})),
 		);
@@ -628,7 +926,7 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions }
 	if (prop.type === 'array' && Array.isArray(prop.items?.enum)) {
 		const options = sortByName(
 			prop.items.enum.map((v) => ({
-				name: labelForEnum(v),
+				name: labelForEnum(v, key),
 				value: v,
 			})),
 		);
@@ -649,6 +947,7 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions }
 	}
 
 	if (prop.type === 'array') {
+		const isNumericArray = prop.items?.type === 'integer' || prop.items?.type === 'number';
 		return {
 			...base,
 			type: 'string',
@@ -658,14 +957,21 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions }
 					? 'include:_spf.google.com, ip4:192.0.2.10'
 					: key === 'mxHosts'
 						? '*.mail.protection.outlook.com, aspmx.l.google.com'
-						: 'item1, item2',
+						: key === 'ports'
+							? '80, 443, 22'
+							: key === 'testUrls'
+								? '/, /blog/, /admin/'
+								: key === 'bots'
+									? 'Googlebot, GPTBot, ClaudeBot'
+									: 'item1, item2',
 			description: formatDescription(`${prop.description || displayName} Comma-separated list`),
 			routing: {
 				send: {
 					type: 'body',
 					property: `input.${key}`,
-					value:
-						'={{$value ? $value.split(",").map((item) => item.trim()).filter(Boolean) : undefined}}',
+					value: isNumericArray
+						? '={{$value ? $value.split(",").map((item) => Number(item.trim())).filter((n) => Number.isFinite(n)) : undefined}}'
+						: '={{$value ? $value.split(",").map((item) => item.trim()).filter(Boolean) : undefined}}',
 				},
 			},
 		};
@@ -781,6 +1087,99 @@ function buildDmarcProperties(show) {
 	];
 }
 
+function buildTlsRptProperties(show) {
+	return [
+		{
+			displayName: 'Input Mode',
+			name: 'tlsRptInputMode',
+			type: 'options',
+			noDataExpression: true,
+			displayOptions: { show },
+			options: [
+				{
+					name: 'Base64 File String',
+					value: 'base64',
+					description: 'Pass a base64-encoded .json, .json.gz, .gz, or .zip report string',
+				},
+				{
+					name: 'Binary File (.json, .gz, .zip)',
+					value: 'binary',
+					description:
+						'Read an attached SMTP TLS-RPT report directly from a binary field (such as Gmail or IMAP)',
+				},
+				{
+					name: 'Raw JSON Text',
+					value: 'text',
+					description: 'Paste or pass uncompressed RFC 8460 TLS-RPT JSON text',
+				},
+			],
+			default: 'binary',
+			description: 'How the SMTP TLS-RPT aggregate report is provided',
+		},
+		{
+			displayName: 'Input Binary Field',
+			name: 'binaryPropertyName',
+			type: 'string',
+			required: true,
+			default: 'data',
+			placeholder: 'attachment_0',
+			displayOptions: {
+				show: {
+					...show,
+					tlsRptInputMode: ['binary'],
+				},
+			},
+			description:
+				'Name of the binary property containing the .json, .json.gz, .gz, or .zip TLS-RPT attachment (max 1 MB)',
+		},
+		{
+			displayName: 'TLS-RPT JSON',
+			name: 'text',
+			type: 'string',
+			required: true,
+			typeOptions: { rows: 6 },
+			default: '',
+			placeholder: '{"organization-name":"Google Inc.","policies":[...]}',
+			displayOptions: {
+				show: {
+					...show,
+					tlsRptInputMode: ['text'],
+				},
+			},
+			description: 'Uncompressed RFC 8460 SMTP TLS-RPT aggregate report JSON',
+		},
+		{
+			displayName: 'Base64 File',
+			name: 'file',
+			type: 'string',
+			required: true,
+			typeOptions: { rows: 4 },
+			default: '',
+			displayOptions: {
+				show: {
+					...show,
+					tlsRptInputMode: ['base64'],
+				},
+			},
+			description: 'Base64-encoded .json, .json.gz, .gz, or .zip TLS-RPT report file (max 1 MB)',
+		},
+		{
+			displayName: 'Filename',
+			name: 'filename',
+			type: 'string',
+			default: '',
+			placeholder: 'google.com!example.com!1700000000!1700086400.json.gz',
+			displayOptions: {
+				show: {
+					...show,
+					tlsRptInputMode: ['base64'],
+				},
+			},
+			description: 'Optional original filename for display metadata',
+		},
+	];
+}
+
 function buildEmailGenProperties(show, schema, multilineSet) {
 	const props = schema.properties || {};
 	const out = [];
@@ -868,7 +1267,7 @@ async function main() {
 
 	for (const [route, methods] of Object.entries(spec.paths || {})) {
 		const op = methods?.post;
-		if (!op || !op['x-mn-tool'] || op['x-mn-active']) continue;
+		if (!op || !op['x-mn-tool']) continue;
 		const id = op['x-mn-tool'];
 		if (EXCLUDED_TOOLS.has(id)) continue;
 
@@ -894,7 +1293,7 @@ async function main() {
 
 	if (unmapped.length) {
 		throw new Error(
-			`Found open tools in OpenAPI spec not mapped in TOOL_META: ${unmapped.join(', ')}`,
+			`Found tools in OpenAPI spec not mapped in TOOL_META: ${unmapped.join(', ')}`,
 		);
 	}
 
@@ -912,6 +1311,7 @@ async function main() {
 			},
 			schema: { properties: {} },
 			description: formatDescription(refOp.description),
+			staticQuery: refOp.staticQuery,
 			queryFields: refOp.queryFields || [],
 			optionalQueryFields: refOp.optionalQueryFields || [],
 		});
@@ -940,6 +1340,11 @@ async function main() {
 		const opOptions = tools.map((t) => {
 			const method = t.method || 'POST';
 			const hasRequired = (t.schema.required || []).length > 0;
+			const preSend = t.meta.customDmarc
+				? ['__PREPARE_DMARC__']
+				: t.meta.customTlsRpt
+					? ['__PREPARE_TLS_RPT__']
+					: null;
 			return {
 				name: t.meta.name,
 				value: t.id,
@@ -949,17 +1354,12 @@ async function main() {
 					request: {
 						method,
 						url: t.route,
+						...(t.staticQuery ? { qs: t.staticQuery } : {}),
 						returnFullResponse: true,
 						ignoreHttpStatusErrors: true,
 						...(method === 'POST' && !hasRequired ? { body: { input: {} } } : {}),
 					},
-					...(t.meta.customDmarc
-						? {
-								send: {
-									preSend: ['__PREPARE_DMARC__'],
-								},
-							}
-						: {}),
+					...(preSend ? { send: { preSend } } : {}),
 					output: {
 						postReceive: ['__HANDLE_RESPONSE__'],
 					},
@@ -1013,6 +1413,10 @@ async function main() {
 				fieldProperties.push(...buildDmarcProperties(show));
 				continue;
 			}
+			if (t.meta.customTlsRpt) {
+				fieldProperties.push(...buildTlsRptProperties(show));
+				continue;
+			}
 			if (t.meta.customEmailGen) {
 				fieldProperties.push(...buildEmailGenProperties(show, t.schema, multilineSet));
 				continue;
@@ -1063,18 +1467,23 @@ async function main() {
 	const totalOps = Object.values(toolsByResource).reduce((n, list) => n + list.length, 0);
 	const serialized = JSON.stringify(properties, null, '\t')
 		.replace(/"__HANDLE_RESPONSE__"/g, 'handleMiddleNetworkResponse')
-		.replace(/"__PREPARE_DMARC__"/g, 'prepareDmarcReportRequest');
+		.replace(/"__PREPARE_DMARC__"/g, 'prepareDmarcReportRequest')
+		.replace(/"__PREPARE_TLS_RPT__"/g, 'prepareTlsRptReportRequest');
 	const output = `// Auto-generated from middle.network OpenAPI spec (${spec.info?.version || '0.1.0'}) - ${totalOps} operations.
 // Regenerate with: npm run generate
 import type { INodeProperties } from 'n8n-workflow';
-import { handleMiddleNetworkResponse, prepareDmarcReportRequest } from './errorHandler';
+import {
+	handleMiddleNetworkResponse,
+	prepareDmarcReportRequest,
+	prepareTlsRptReportRequest,
+} from './errorHandler';
 
 export const middleNetworkProperties: INodeProperties[] = ${serialized};
 `;
 
 	await writeFile(OUT_FILE, output, 'utf8');
 
-	// Sync codex alias list in MiddleNetwork.node.json from all active operations so every tool is searchable.
+	// Sync codex alias list in MiddleNetwork.node.json from all operations so every tool is searchable.
 	const seenAliases = new Map();
 	const addAlias = (term) => {
 		const cleaned = cleanText(term);
