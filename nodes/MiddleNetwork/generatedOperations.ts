@@ -1,4 +1,4 @@
-// Auto-generated from middle.network OpenAPI spec (0.1.0) - 74 operations.
+// Auto-generated from middle.network OpenAPI spec (0.1.0) - 77 operations.
 // Regenerate with: npm run generate
 import type { INodeProperties } from 'n8n-workflow';
 import {
@@ -63,6 +63,25 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"request": {
 						"method": "POST",
 						"url": "/v1/tools/protocols",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Check Post-Quantum Cryptography (PQC) Readiness",
+				"value": "pqc-readiness",
+				"action": "Audit TLS 1.3 ML-KEM post-quantum readiness, mail STARTTLS, and CycloneDX 1.6 CBOM",
+				"description": "Check post-quantum TLS (ML-KEM), ClientHello drops, mail encryption and export a CBOM",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/pqc-readiness",
 						"returnFullResponse": true,
 						"ignoreHttpStatusErrors": true
 					},
@@ -334,6 +353,25 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
+				"name": "Check DNS Blocklists (100+ Filter Lists)",
+				"value": "dns-blocklists",
+				"action": "Check a domain and its CNAME targets against 100+ DNS filter and threat blocklists",
+				"description": "Check 100+ AdGuard, Pi-hole, HaGeZi, OISD, and threat DNS blocklists",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/dns-blocklists",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
 				"name": "Check DNS Health",
 				"value": "dns-health",
 				"action": "Run a DNS health check on a domain",
@@ -565,7 +603,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			}
 		],
-		"default": "dns-health"
+		"default": "dns-blocklists"
 	},
 	{
 		"displayName": "Operation",
@@ -1319,6 +1357,25 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
+				"name": "Check Favicon in Search",
+				"value": "favicon",
+				"action": "Inspect website favicons for Google Search eligibility, crawlability, and pixel sizes",
+				"description": "Check favicon markup, robots.txt crawlability, formats and Google Search sizing",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/favicon",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
 				"name": "Check Global Geo-Blocking",
 				"value": "geoblock",
 				"action": "Check whether a URL is geo-blocked or behaves differently across regions",
@@ -1360,7 +1417,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"name": "Check Meta Tags & Broken Links",
 				"value": "meta-links",
 				"action": "Inspect HTML meta tags, Open Graph tags, and broken links on a page",
-				"description": "Preview search and social cards, find broken links",
+				"description": "Preview links across 12 search, social and chat apps, audit meta tags and find broken links",
 				"routing": {
 					"request": {
 						"method": "POST",
@@ -1511,8 +1568,8 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Test Website Speed & Assets",
 				"value": "web-speed",
-				"action": "Measure TTFB, compression, and heaviest sampled assets on a URL",
-				"description": "Time a page load and weigh its assets",
+				"action": "Measure global or regional HTTP/HTTPS phase timings, TTFB, compression, and asset weight",
+				"description": "Time a page load globally or from any location, and weigh its assets",
 				"routing": {
 					"request": {
 						"method": "POST",
@@ -1592,6 +1649,97 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"property": "input.domain"
 			}
 		}
+	},
+	{
+		"displayName": "Domain",
+		"name": "domain",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"certificate"
+				],
+				"operation": [
+					"pqc-readiness"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "The host name or domain to test for post-quantum TLS readiness",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.domain"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"certificate"
+				],
+				"operation": [
+					"pqc-readiness"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Include Mail (MX STARTTLS / MTA-STS / DANE)",
+				"name": "includeMail",
+				"type": "boolean",
+				"default": true,
+				"description": "Whether to also check primary MX mail server STARTTLS post-quantum support, MTA-STS, DANE, and DNSSEC",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.includeMail"
+					}
+				}
+			},
+			{
+				"displayName": "Port",
+				"name": "port",
+				"type": "number",
+				"default": 443,
+				"typeOptions": {
+					"minValue": 1,
+					"maxValue": 65535
+				},
+				"description": "TCP port to test TLS 1.3 post-quantum key exchange on",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.port"
+					}
+				}
+			},
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify canonical <country>-<city> IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			}
+		]
 	},
 	{
 		"displayName": "Text",
@@ -2069,6 +2217,85 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"property": "input.text"
 			}
 		}
+	},
+	{
+		"displayName": "Domain",
+		"name": "domain",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"dns"
+				],
+				"operation": [
+					"dns-blocklists"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "example.com",
+		"description": "A domain name, such as example.com. A URL is accepted and its host name is used.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.domain"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"dns"
+				],
+				"operation": [
+					"dns-blocklists"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Blocklist Category",
+				"name": "category",
+				"type": "options",
+				"options": [
+					{
+						"name": "Ads & Trackers",
+						"value": "ads"
+					},
+					{
+						"name": "Policy (Gambling / NSFW / Piracy / Social)",
+						"value": "policy"
+					},
+					{
+						"name": "Regional Filter Lists",
+						"value": "regional"
+					},
+					{
+						"name": "Risk (Abused TLDs / DynDNS)",
+						"value": "risk"
+					},
+					{
+						"name": "Threat (Malware / Phishing / Scam)",
+						"value": "threat"
+					}
+				],
+				"default": "ads",
+				"description": "Optional category filter: threat (malware/phishing/scam), ads (ad/tracker lists), regional, risk (abused TLDs/bypass/DynDNS), or policy (gambling/NSFW/piracy/social). Leave out to check all categories.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.category"
+					}
+				}
+			}
+		]
 	},
 	{
 		"displayName": "Domain",
@@ -5927,6 +6154,31 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"website"
 				],
 				"operation": [
+					"favicon"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "https://example.com/",
+		"description": "A URL or a bare domain (https:// is added)",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.url"
+			}
+		}
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
 					"geoblock"
 				]
 			}
@@ -5961,6 +6213,92 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
+				"displayName": "Accept-Language Header",
+				"name": "acceptLanguage",
+				"type": "options",
+				"options": [
+					{
+						"name": "English (en)",
+						"value": "en"
+					},
+					{
+						"name": "Local Probe Language",
+						"value": "local"
+					}
+				],
+				"default": "en",
+				"description": "Accept-Language header sent by probes: en (default: en;q=0.9,*;q=0.5 everywhere) or local (matches each probe location language, for example de-DE from Frankfurt or ja-JP from Tokyo)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.acceptLanguage"
+					}
+				}
+			},
+			{
+				"displayName": "Follow Redirects",
+				"name": "followRedirects",
+				"type": "boolean",
+				"default": true,
+				"description": "Whether to follow up to 6 HTTP redirects (default true). Set false to inspect the first-hop status and Location header from each region without following redirects.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.followRedirects"
+					}
+				}
+			},
+			{
+				"displayName": "HTTP Method",
+				"name": "method",
+				"type": "options",
+				"options": [
+					{
+						"name": "GET",
+						"value": "GET"
+					},
+					{
+						"name": "HEAD",
+						"value": "HEAD"
+					}
+				],
+				"default": "GET",
+				"description": "HTTP method. GET (default) fetches up to 256 KB of HTML to detect soft geo-blocks, WAF challenges, and page differences; HEAD checks status codes, headers, and redirects only.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.method"
+					}
+				}
+			},
+			{
+				"displayName": "IP Address Family",
+				"name": "ipVersion",
+				"type": "options",
+				"options": [
+					{
+						"name": "Auto-Detect",
+						"value": "auto"
+					},
+					{
+						"name": "IPv4 Only (A)",
+						"value": "ipv4"
+					},
+					{
+						"name": "IPv6 Only (AAAA)",
+						"value": "ipv6"
+					}
+				],
+				"default": "auto",
+				"description": "IP address family to connect over: auto (default: prefers IPv4 with IPv6 fallback), ipv4 (A records only), or ipv6 (AAAA records only, routed through IPv6-capable probes)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ipVersion"
+					}
+				}
+			},
+			{
 				"displayName": "Probe Region Names or IDs",
 				"name": "regions",
 				"type": "multiOptions",
@@ -5983,8 +6321,16 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"type": "options",
 				"options": [
 					{
+						"name": "Android (Mobile)",
+						"value": "android"
+					},
+					{
 						"name": "Chrome (Desktop)",
 						"value": "chrome"
+					},
+					{
+						"name": "Firefox (Desktop)",
+						"value": "firefox"
 					},
 					{
 						"name": "Googlebot",
@@ -6000,7 +6346,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					}
 				],
 				"default": "chrome",
-				"description": "Which browser to pretend to be (default = our own user agent)",
+				"description": "Client User-Agent preset to send (every option appends MiddleNetwork-User/1.0 and Web Bot Auth signatures; default = bare MiddleNetwork-User probe UA)",
 				"routing": {
 					"send": {
 						"type": "body",
@@ -6098,8 +6444,16 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"type": "options",
 				"options": [
 					{
+						"name": "Android (Mobile)",
+						"value": "android"
+					},
+					{
 						"name": "Chrome (Desktop)",
 						"value": "chrome"
+					},
+					{
+						"name": "Firefox (Desktop)",
+						"value": "firefox"
 					},
 					{
 						"name": "Googlebot",
@@ -6114,8 +6468,8 @@ export const middleNetworkProperties: INodeProperties[] = [
 						"value": "default"
 					}
 				],
-				"default": "default",
-				"description": "Which browser to pretend to be",
+				"default": "chrome",
+				"description": "Client User-Agent preset to send (every option appends MiddleNetwork-User/1.0 and Web Bot Auth signatures; default = bare MiddleNetwork-User probe UA)",
 				"routing": {
 					"send": {
 						"type": "body",
@@ -6452,6 +6806,94 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"property": "input.url"
 			}
 		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"web-speed"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Include HTML Compression & Asset Weight Audit",
+				"name": "includeAssets",
+				"type": "boolean",
+				"default": true,
+				"description": "Whether to run a single-pass HTML compression and linked-asset weight audit (up to 30 scripts, styles, and images) alongside regional timings (default true). Set false for fast multi-region network timing only.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.includeAssets"
+					}
+				}
+			},
+			{
+				"displayName": "Probe Region Names or IDs",
+				"name": "regions",
+				"type": "multiOptions",
+				"typeOptions": {
+					"loadOptionsMethod": "getProbeRegions"
+				},
+				"default": [],
+				"description": "Choose from the list, or specify canonical <country>-<city> IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.regions",
+						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "User-Agent Preset",
+				"name": "ua",
+				"type": "options",
+				"options": [
+					{
+						"name": "Android (Mobile)",
+						"value": "android"
+					},
+					{
+						"name": "Chrome (Desktop)",
+						"value": "chrome"
+					},
+					{
+						"name": "Firefox (Desktop)",
+						"value": "firefox"
+					},
+					{
+						"name": "Googlebot",
+						"value": "googlebot"
+					},
+					{
+						"name": "iPhone (Mobile)",
+						"value": "iphone"
+					},
+					{
+						"name": "middle.network Default",
+						"value": "default"
+					}
+				],
+				"default": "chrome",
+				"description": "Client User-Agent preset to send (every option appends MiddleNetwork-User/1.0 and Web Bot Auth signatures; default = bare MiddleNetwork-User probe UA)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ua"
+					}
+				}
+			}
+		]
 	},
 	{
 		"displayName": "URL",

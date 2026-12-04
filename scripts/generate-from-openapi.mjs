@@ -58,6 +58,12 @@ const TOOL_META = {
 		action: 'Decode a JA4 or JA4+ fingerprint',
 		aliases: ['JA4', 'JA3', 'TLS Fingerprint'],
 	},
+	'pqc-readiness': {
+		resource: 'certificate',
+		name: 'Check Post-Quantum Cryptography (PQC) Readiness',
+		action: 'Audit TLS 1.3 ML-KEM post-quantum readiness, mail STARTTLS, and CycloneDX 1.6 CBOM',
+		aliases: ['PQC', 'Post-Quantum', 'ML-KEM', 'Kyber', 'CBOM', 'CNSA 2.0'],
+	},
 	protocols: {
 		resource: 'certificate',
 		name: 'Check HTTP/2, HTTP/3 & TLS Support',
@@ -128,6 +134,12 @@ const TOOL_META = {
 		name: 'Compare Authoritative vs Cached',
 		action: 'Compare authoritative and cached DNS answers across regions',
 		aliases: ['Authoritative DNS'],
+	},
+	'dns-blocklists': {
+		resource: 'dns',
+		name: 'Check DNS Blocklists (100+ Filter Lists)',
+		action: 'Check a domain and its CNAME targets against 100+ DNS filter and threat blocklists',
+		aliases: ['DNS Blocklist', 'Pi-hole', 'AdGuard', 'HaGeZi', 'OISD', 'Threat List'],
 	},
 	'dns-health': {
 		resource: 'dns',
@@ -416,6 +428,12 @@ const TOOL_META = {
 		action: 'Inspect live robots.txt, sitemap links, and llms.txt on a domain',
 		aliases: ['robots.txt', 'llms.txt'],
 	},
+	favicon: {
+		resource: 'website',
+		name: 'Check Favicon in Search',
+		action: 'Inspect website favicons for Google Search eligibility, crawlability, and pixel sizes',
+		aliases: ['Favicon', 'Google Search Icon', 'Apple Touch Icon'],
+	},
 	geoblock: {
 		resource: 'website',
 		name: 'Check Global Geo-Blocking',
@@ -486,8 +504,8 @@ const TOOL_META = {
 	'web-speed': {
 		resource: 'website',
 		name: 'Test Website Speed & Assets',
-		action: 'Measure TTFB, compression, and heaviest sampled assets on a URL',
-		aliases: ['Website Speed', 'Page Speed'],
+		action: 'Measure global or regional HTTP/HTTPS phase timings, TTFB, compression, and asset weight',
+		aliases: ['Website Speed', 'Page Speed', 'Global Speed'],
 	},
 };
 
@@ -647,7 +665,9 @@ const PREFERRED_ENUM_DEFAULTS = {
 	resolver: 'cloudflare',
 	compare: 'authoritative',
 	method: 'GET',
-	ua: 'default',
+	ua: 'chrome',
+	acceptLanguage: 'en',
+	ipVersion: 'auto',
 };
 
 const ENUM_LABELS = {
@@ -700,7 +720,18 @@ const ENUM_LABELS = {
 	default: 'middle.network Default',
 	chrome: 'Chrome (Desktop)',
 	iphone: 'iPhone (Mobile)',
+	android: 'Android (Mobile)',
+	firefox: 'Firefox (Desktop)',
 	googlebot: 'Googlebot',
+	en: 'English (en)',
+	local: 'Local Probe Language',
+	ipv4: 'IPv4 Only (A)',
+	ipv6: 'IPv6 Only (AAAA)',
+	threat: 'Threat (Malware / Phishing / Scam)',
+	ads: 'Ads & Trackers',
+	regional: 'Regional Filter Lists',
+	risk: 'Risk (Abused TLDs / DynDNS)',
+	policy: 'Policy (Gambling / NSFW / Piracy / Social)',
 	icmp: 'ICMP',
 	tcp443: 'TCP 443',
 	udp: 'UDP',
@@ -757,6 +788,12 @@ const FIELD_LABELS = {
 	mxHosts: 'Authorised MX Hosts',
 	stsMode: 'MTA-STS Mode',
 	stsMaxAge: 'MTA-STS Max Age (Seconds)',
+	category: 'Blocklist Category',
+	includeMail: 'Include Mail (MX STARTTLS / MTA-STS / DANE)',
+	includeAssets: 'Include HTML Compression & Asset Weight Audit',
+	followRedirects: 'Follow Redirects',
+	acceptLanguage: 'Accept-Language Header',
+	ipVersion: 'IP Address Family',
 };
 
 const EMAIL_GEN_FIELDS_BY_TYPE = {
