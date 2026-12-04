@@ -2,6 +2,16 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.4.0 (2026-12-04)
+
+- Expanded the node from 74 to **77 operations across 6 resources** (`Certificate & TLS`, `Converter & Decoder`, `DNS`, `Email`, `Network & Ownership`, and `Website`)
+- Added **Check Post-Quantum Cryptography (PQC) Readiness** (`pqc-readiness`) under **Certificate & TLS** with port, `includeMail` (MX STARTTLS, MTA-STS, DANE, DNSSEC), and regional probe parity options plus CycloneDX 1.6 CBOM output
+- Added **Check DNS Blocklists (100+ Filter Lists)** (`dns-blocklists`) under **DNS** with optional category filter (`threat`, `ads`, `regional`, `risk`, `policy`)
+- Added **Check Favicon in Search** (`favicon`) under **Website** for Google Search icon eligibility, robots.txt crawlability, and pixel dimension checks
+- Upgraded **Test Website Speed & Assets** (`web-speed`) with global/specific-location probe selection (`regions`), 6 User-Agent presets (`chrome` default), and `includeAssets` toggle
+- Upgraded **Check Global Geo-Blocking** (`geoblock`) with HTTP `method` (`GET`/`HEAD`), `followRedirects`, `acceptLanguage` (`en`/`local`), `ipVersion` (`auto`/`ipv4`/`ipv6`), and 6 User-Agent presets
+- Synced 6-option User-Agent presets (`chrome`, `iphone`, `android`, `firefox`, `googlebot`, `default`) and expanded codex search aliases to 182 terms
+
 ## 0.3.0 (2026-12-02)
 
 - Expanded the node from 44 to **74 operations across 6 resources** (`Certificate & TLS`, `Converter & Decoder`, `DNS`, `Email`, `Network & Ownership`, and `Website`), all working out of the box with a free self-serve API key
