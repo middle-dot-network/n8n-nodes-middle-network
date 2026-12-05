@@ -200,8 +200,10 @@ const TOOL_META = {
 	'zone-precheck': {
 		resource: 'dns',
 		name: 'Pre-Check Zone on Nameserver',
-		action: 'Pre-check a domain zone against new nameservers before delegation',
-		aliases: ['DNS Migration'],
+		action: 'Pre-check a domain zone (live or uploaded BIND/Azure file) against new or current nameservers',
+		multiline: ['text'],
+		promoteFields: ['domain', 'ns'],
+		aliases: ['DNS Migration', 'Zone Pre-Check', 'Nameserver Cutover'],
 	},
 
 	// Email
@@ -483,6 +485,14 @@ const TOOL_META = {
 		action: 'Check HSTS, CSP, X-Frame-Options, and other HTTP security headers',
 		aliases: ['Security Headers', 'HSTS', 'CSP'],
 	},
+	'security-txt': {
+		resource: 'website',
+		name: 'Decode & Build security.txt',
+		action: 'Decode, validate, or generate an RFC 9116 security.txt file offline',
+		multiline: ['text'],
+		promoteFields: ['text'],
+		aliases: ['security.txt', 'RFC 9116', 'VDP', 'CSAF'],
+	},
 	sitemap: {
 		resource: 'website',
 		name: 'Validate XML Sitemap',
@@ -740,6 +750,9 @@ const ENUM_LABELS = {
 	network: 'Network',
 	registration: 'Registration',
 	web: 'Web',
+	expected: 'Expected State (Servers Match File)',
+	current: 'Current State (Export Drift + Migration)',
+	target: 'Target State (Preview Diff + Verify Staging)',
 };
 
 const FIELD_LABELS = {
@@ -794,6 +807,17 @@ const FIELD_LABELS = {
 	followRedirects: 'Follow Redirects',
 	acceptLanguage: 'Accept-Language Header',
 	ipVersion: 'IP Address Family',
+	zoneRole: 'Zone File Role',
+	comment: 'Comment Header',
+	contacts: 'Security Contacts',
+	expires: 'Expiry Timestamp',
+	expiresDays: 'Expiry Days Ahead',
+	encryption: 'PGP Encryption Key URIs',
+	acknowledgments: 'Acknowledgments URLs',
+	preferredLanguages: 'Preferred Languages',
+	canonical: 'Canonical URLs',
+	hiring: 'Security Hiring URLs',
+	csaf: 'CSAF Feed URLs',
 };
 
 const EMAIL_GEN_FIELDS_BY_TYPE = {

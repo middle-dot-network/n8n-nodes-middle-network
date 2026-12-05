@@ -1,4 +1,4 @@
-// Auto-generated from middle.network OpenAPI spec (0.1.0) - 77 operations.
+// Auto-generated from middle.network OpenAPI spec (0.1.0) - 78 operations.
 // Regenerate with: npm run generate
 import type { INodeProperties } from 'n8n-workflow';
 import {
@@ -548,14 +548,17 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Pre-Check Zone on Nameserver",
 				"value": "zone-precheck",
-				"action": "Pre-check a domain zone against new nameservers before delegation",
-				"description": "Check new nameservers have your records before you switch",
+				"action": "Pre-check a domain zone (live or uploaded BIND/Azure file) against new or current nameservers",
+				"description": "Check new nameservers or a zone file before you switch",
 				"routing": {
 					"request": {
 						"method": "POST",
 						"url": "/v1/tools/zone-precheck",
 						"returnFullResponse": true,
-						"ignoreHttpStatusErrors": true
+						"ignoreHttpStatusErrors": true,
+						"body": {
+							"input": {}
+						}
 					},
 					"output": {
 						"postReceive": [
@@ -1490,6 +1493,28 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
+				"name": "Decode & Build security.txt",
+				"value": "security-txt",
+				"action": "Decode, validate, or generate an RFC 9116 security.txt file offline",
+				"description": "Decode, validate and generate RFC 9116 security.txt files",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/security-txt",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true,
+						"body": {
+							"input": {}
+						}
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
 				"name": "Detect Website Technologies",
 				"value": "tech-detect",
 				"action": "Detect CMS, frameworks, CDN, analytics, and server stack on a URL",
@@ -1714,7 +1739,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"minValue": 1,
 					"maxValue": 65535
 				},
-				"description": "TCP port to test TLS 1.3 post-quantum key exchange on",
+				"description": "TCP port to test TLS 1.3 post-quantum key exchange on. Ports 443 and 8443 are free; custom ports require a Pro, Team, or Enterprise plan (port 445 is blocked).",
 				"routing": {
 					"send": {
 						"type": "body",
@@ -3385,15 +3410,40 @@ export const middleNetworkProperties: INodeProperties[] = [
 				]
 			}
 		},
-		"required": true,
 		"type": "string",
 		"default": "",
 		"placeholder": "example.com",
-		"description": "A domain name, such as example.com. A URL is accepted and its host name is used.",
+		"description": "The domain to pre-check. Optional when a zone file containing a $ORIGIN directive is supplied.",
 		"routing": {
 			"send": {
 				"type": "body",
-				"property": "input.domain"
+				"property": "input.domain",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "Nameserver",
+		"name": "ns",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"dns"
+				],
+				"operation": [
+					"zone-precheck"
+				]
+			}
+		},
+		"type": "string",
+		"default": "",
+		"placeholder": "ns1.newhost.com,ns2.newhost.com",
+		"description": "The new/planned nameservers, comma-separated (up to 8 hostnames or IPs). Leave out to check the current authoritative nameservers.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.ns",
+				"value": "={{$value || undefined}}"
 			}
 		}
 	},
@@ -3415,17 +3465,74 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
-				"displayName": "Nameserver",
-				"name": "ns",
+				"displayName": "Base64 File",
+				"name": "file",
 				"type": "string",
 				"default": "",
-				"placeholder": "ns1.newhost.com,ns2.newhost.com",
-				"description": "The new nameservers, comma-separated. Leave out to check the current ones.",
+				"description": "Optional base64-encoded BIND or Azure DNS zone file (.zone, .txt, .db, .dns, .bind, .gz, or .zip, max 1 MB). Takes precedence over text.",
 				"routing": {
 					"send": {
 						"type": "body",
-						"property": "input.ns",
+						"property": "input.file",
 						"value": "={{$value || undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Filename",
+				"name": "filename",
+				"type": "string",
+				"default": "",
+				"description": "Optional original filename for the uploaded zone file (for example example.com.zone or example.com.zone.gz)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.filename",
+						"value": "={{$value || undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Text",
+				"name": "text",
+				"type": "string",
+				"typeOptions": {
+					"rows": 5
+				},
+				"default": "",
+				"description": "Optional raw BIND or Azure DNS zone file text so subdomains, DKIM selectors, DMARC, SRV, and custom records are checked alongside apex records",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.text",
+						"value": "={{$value || undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Zone File Role",
+				"name": "zoneRole",
+				"type": "options",
+				"options": [
+					{
+						"name": "Current State (Export Drift + Migration)",
+						"value": "current"
+					},
+					{
+						"name": "Expected State (Servers Match File)",
+						"value": "expected"
+					},
+					{
+						"name": "Target State (Preview Diff + Verify Staging)",
+						"value": "target"
+					}
+				],
+				"default": "expected",
+				"description": "What an uploaded or pasted zone file represents: expected (servers must match this file), current (export of your current host used as the full record inventory against live DNS and new NS), or target (planned zone to preview changes vs live DNS and verify new NS if provided). Ignored when no zone file is supplied.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.zoneRole"
 					}
 				}
 			}
@@ -6610,6 +6717,232 @@ export const middleNetworkProperties: INodeProperties[] = [
 						"type": "body",
 						"property": "input.regions",
 						"value": "={{$value.length ? $value : undefined}}"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Text",
+		"name": "text",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"security-txt"
+				]
+			}
+		},
+		"type": "string",
+		"typeOptions": {
+			"rows": 5
+		},
+		"default": "",
+		"placeholder": "Contact: mailto:security@example.com Expires: 2027-09-30T00:00:00Z Preferred-Lan",
+		"description": "Raw security.txt contents (unsigned or OpenPGP cleartext-signed) to decipher and validate against RFC 9116. Provide either text or structured fields below to generate a new file.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.text",
+				"value": "={{$value || undefined}}"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"website"
+				],
+				"operation": [
+					"security-txt"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Acknowledgments URLs",
+				"name": "acknowledgments",
+				"type": "string",
+				"default": "",
+				"placeholder": "item1, item2",
+				"description": "Generator mode: optional HTTPS URL(s) to a researcher Hall of Fame or acknowledgments page. Comma-separated list.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.acknowledgments",
+						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Canonical URLs",
+				"name": "canonical",
+				"type": "string",
+				"default": "",
+				"placeholder": "item1, item2",
+				"description": "Generator mode: optional canonical HTTPS URL(s) where the security.txt file is hosted. Comma-separated list.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.canonical",
+						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Comment Header",
+				"name": "comment",
+				"type": "string",
+				"default": "",
+				"description": "Generator mode: optional comment header line(s) prepended with \"#\"",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.comment",
+						"value": "={{$value || undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "CSAF Feed URLs",
+				"name": "csaf",
+				"type": "string",
+				"default": "",
+				"placeholder": "item1, item2",
+				"description": "Generator mode: optional HTTPS URL(s) to an OASIS CSAF provider-metadata.json feed. Comma-separated list.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.csaf",
+						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Domain",
+				"name": "domain",
+				"type": "string",
+				"default": "",
+				"placeholder": "example.com",
+				"description": "Optional domain host used to cross-check Canonical URLs or derive a default Canonical when generating",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.domain",
+						"value": "={{$value || undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Domain Policy (p=)",
+				"name": "policy",
+				"type": "string",
+				"default": "",
+				"placeholder": "item1, item2",
+				"description": "Generator mode: optional HTTPS URL(s) to the vulnerability disclosure policy. Comma-separated list.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.policy",
+						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Expiry Days Ahead",
+				"name": "expiresDays",
+				"type": "number",
+				"default": 300,
+				"typeOptions": {
+					"minValue": 1,
+					"maxValue": 365
+				},
+				"description": "Generator mode: days from now for Expires when expires is omitted (1 to 365; RFC 9116 recommends under 1 year)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.expiresDays"
+					}
+				}
+			},
+			{
+				"displayName": "Expiry Timestamp",
+				"name": "expires",
+				"type": "string",
+				"default": "",
+				"description": "Generator mode: RFC 3339 expiry timestamp (YYYY-MM-DDTHH:MM:SSZ) or YYYY-MM-DD date. Omit to default to expiresDays ahead.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.expires",
+						"value": "={{$value || undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "PGP Encryption Key URIs",
+				"name": "encryption",
+				"type": "string",
+				"default": "",
+				"placeholder": "item1, item2",
+				"description": "Generator mode: optional public PGP key URIs (https://, openpgp4fpr:, or dns:). Never send a private key. Comma-separated list.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.encryption",
+						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Preferred Languages",
+				"name": "preferredLanguages",
+				"type": "string",
+				"default": "",
+				"description": "Generator mode: optional comma-separated BCP 47 language tags in preference order (for example \"en, de\")",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.preferredLanguages",
+						"value": "={{$value || undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Security Contacts",
+				"name": "contacts",
+				"type": "string",
+				"default": "",
+				"placeholder": "item1, item2",
+				"description": "Generator mode: one or more reporting URIs in preference order (mailto:, https://, or tel:; bare emails are prefixed with mailto:). Comma-separated list.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.contacts",
+						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Security Hiring URLs",
+				"name": "hiring",
+				"type": "string",
+				"default": "",
+				"placeholder": "item1, item2",
+				"description": "Generator mode: optional HTTPS URL(s) to security job openings. Comma-separated list.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.hiring",
+						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
 					}
 				}
 			}

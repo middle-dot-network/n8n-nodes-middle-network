@@ -28,7 +28,7 @@ You can revoke or rotate keys anytime at [middle.network/account/api-keys](https
 2. Select **Install a community node**.
 3. Enter `n8n-nodes-middle-network`, accept the prompt, and click **Install**.
 
-## Operations (77 Tools Across 6 Resources)
+## Operations (78 Tools Across 6 Resources)
 
 Every operation works out of the box with a free self-serve API key and returns the consistent middle.network `ToolResult` JSON shape:
 
@@ -45,7 +45,7 @@ Every operation works out of the box with a free self-serve API key and returns 
 | **DNS** | Check DNS Blocklists (100+ Filter Lists), Check DNS Health, Check DNS Propagation, Compare Authoritative vs Cached, Find Subdomains, Format Zone File, List Probe Locations, Look Up All DNS Records, Look Up Reverse DNS (PTR), Look Up Single DNS Record, Pre-Check Zone on Nameserver, Test DNS Resolver Speed, Validate DNSSEC |
 | **Email** | Analyse DMARC Report (`.xml`, `.gz`, `.zip` binary or pasted XML), Analyse Email Headers, Analyse TLS-RPT Report (`.json`, `.gz`, `.zip` binary or pasted JSON), Check BIMI, Check Blacklists (DNSBL), Check Bulk Sender Compliance, Check DANE / TLSA, Check DKIM, Check DMARC, Check MTA-STS, Check SPF, Check TLS-RPT, Generate Email Auth Record, Get Domain Email Score, Look Up MX Records, Test SMTP & STARTTLS |
 | **Network & Ownership** | Check Domain Age & Expiry, Check Domain Availability, Check Open TCP Ports, Look Up BGP / ASN, Look Up Bulk IPs, Look Up Domain WHOIS / RDAP, Look Up IP Geolocation, Look Up IP WHOIS / RDAP, Poll Pending ASN Parts, Run Domain Health Check, Run Domain Report, Run ICMP Ping, Run MTR Path Test, Run TCP Ping, Run TCP Traceroute, Run Traceroute, Scan Common Service Ports, Test Path MTU |
-| **Website** | Check Bot Operator Directory, Check Bulk Redirects, Check Favicon in Search, Check Global Geo-Blocking, Check HTTP & Timing, Check Meta Tags & Broken Links, Check robots.txt & Crawler Files, Check Web Bot Auth, Check Website Uptime, Detect Website Technologies, Grade Security Headers, Scan for Hostile Payloads, Test & Lint robots.txt, Test Website Speed & Assets, Trace Redirect Chain, Validate XML Sitemap |
+| **Website** | Check Bot Operator Directory, Check Bulk Redirects, Check Favicon in Search, Check Global Geo-Blocking, Check HTTP & Timing, Check Meta Tags & Broken Links, Check robots.txt & Crawler Files, Check Web Bot Auth, Check Website Uptime, Decode & Build security.txt, Detect Website Technologies, Grade Security Headers, Scan for Hostile Payloads, Test & Lint robots.txt, Test Website Speed & Assets, Trace Redirect Chain, Validate XML Sitemap |
 
 ### Workflow Highlights
 
@@ -54,6 +54,7 @@ Every operation works out of the box with a free self-serve API key and returns 
 - **100+ DNS Filter & Threat Blocklists**: Check domains and CNAME chains against daily-refreshed malware, phishing, ad/tracker, and risk filter lists (AdGuard, Pi-hole, HaGeZi, OISD, URLHaus, Phishing Army, Steven Black, EasyPrivacy, CERT Polska).
 - **Dynamic Probe Region picker**: Global DNS, HTTP, Website Speed, PQC, uptime, geoblock (with HTTP method, redirect, `Accept-Language`, IPv4/IPv6, and 6 User-Agent presets), ping, traceroute, MTR, and port operations load live canonical `<country>-<city>` probe locations (`au-sydney`, `gb-london`, `de-frankfurt`, etc.) and continent shortcuts (`@EU`, `@NA`, `@OC`, etc.) directly from `GET /v1/probes`.
 - **Direct DMARC & TLS-RPT attachment ingestion**: Wire Gmail, IMAP, or Read Binary File nodes straight into **Analyse DMARC Report** (`.xml`, `.gz`, `.xml.gz`, `.zip`) or **Analyse TLS-RPT Report** (`.json`, `.json.gz`, `.gz`, `.zip`) in Binary File mode with automatic decompression and XXE/archive-bomb protection.
+- **Full Zone-File Migration Pre-Checks**: Pass a BIND or Azure DNS zone export (`text` or base64 `file` up to 1 MB) into **Pre-Check Zone on Nameserver** (`zone-precheck`) with `zoneRole` (`expected`, `current`, or `target`) to verify subdomains, DKIM selectors, SRV records, and DNSSEC `DS`/`DNSKEY` readiness before changing nameservers.
 - **Structured Email Auth Record generator**: Typed fields per record type (`SPF`, `DMARC`, `DKIM`, `BIMI`, `MTA-STS`); DKIM private keys are never generated on middle.network servers.
 - **Local IEEE OUI MAC vendor lookup**: Instant vendor, country, and hardware category lookups without external API throttling.
 

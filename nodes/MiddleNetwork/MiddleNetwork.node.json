@@ -38,6 +38,7 @@
 		"CNAME",
 		"CNSA 2.0",
 		"Crawler",
+		"CSAF",
 		"CSP",
 		"CSR",
 		"CT Logs",
@@ -100,6 +101,7 @@
 		"MTU",
 		"MX",
 		"Nameserver",
+		"Nameserver Cutover",
 		"Netblock",
 		"Netmask",
 		"Network",
@@ -136,6 +138,7 @@
 		"Resolver",
 		"Reverse DNS",
 		"RFC 8460",
+		"RFC 9116",
 		"RFC 9309",
 		"RFC 9421",
 		"RIPEstat",
@@ -144,6 +147,7 @@
 		"RPKI",
 		"RUA",
 		"Security Headers",
+		"security.txt",
 		"Sender Policy Framework",
 		"SEO",
 		"Sitemap",
@@ -180,6 +184,7 @@
 		"Uptime",
 		"URL Encode",
 		"User-Agent",
+		"VDP",
 		"Verified Bots",
 		"VMC",
 		"WAF",
@@ -188,7 +193,8 @@
 		"Website Speed",
 		"WHOIS",
 		"X.509",
-		"Zone File"
+		"Zone File",
+		"Zone Pre-Check"
 	],
 	"resources": {
 		"credentialDocumentation": [
