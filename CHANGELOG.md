@@ -2,6 +2,12 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.5.0 (2026-12-06)
+
+- Expanded the node from 77 to **78 operations across 6 resources** by adding **Decode & Build security.txt** (`security-txt`) under **Website** for offline RFC 9116 / OpenPGP cleartext-signed / CSAF validation and generation
+- Upgraded **Pre-Check Zone on Nameserver** (`zone-precheck`) with optional BIND / Azure DNS zone file inputs (`text`, base64 `file`, `filename`) and `zoneRole` (`expected`, `current`, `target`) to verify hidden subdomains, DKIM selectors, DMARC, SRV, and custom records alongside DNSSEC `DS`/`DNSKEY` cutover checks
+- Made `domain` optional on `zone-precheck` when a zone file supplies `$ORIGIN` or a domain-named file, and kept `domain` and `ns` promoted to top-level fields
+
 ## 0.4.0 (2026-12-04)
 
 - Expanded the node from 74 to **77 operations across 6 resources** (`Certificate & TLS`, `Converter & Decoder`, `DNS`, `Email`, `Network & Ownership`, and `Website`)
