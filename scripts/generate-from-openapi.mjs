@@ -618,6 +618,24 @@ const REFERENCE_OPS = [
 			'List canonical <country>-<city> probe region IDs, cities, countries, continents, and tier caps to use with global operations',
 		aliases: ['Probes'],
 		queryFields: [],
+		optionalQueryFields: [
+			{
+				displayName: 'Features',
+				name: 'features',
+				type: 'string',
+				default: '',
+				placeholder: 'http-h3-quic, ipv6',
+				description:
+					'Optional comma-separated feature filter (for example http-h3-quic, ipv6, http-tls-details, raw-icmp). Returns only locations supporting every requested feature.',
+				routing: {
+					send: {
+						type: 'query',
+						property: 'features',
+						value: '={{$value ? $value.split(",").map((item) => item.trim()).filter(Boolean).join(",") : undefined}}',
+					},
+				},
+			},
+		],
 	},
 	{
 		id: 'asn-parts',
@@ -821,12 +839,29 @@ const FIELD_LABELS = {
 	csaf: 'CSAF Feed URLs',
 };
 
+// Sensible defaults for optional numeric fields that have no explicit default in the OpenAPI schema
+// (prevents falling back to minimum=1 on DMARC pct).
+const PREFERRED_NUMERIC_DEFAULTS = {
+	pct: 100,
+};
+
+// Tool-specific field label overrides where a shared property key has different meaning per tool.
+const TOOL_FIELD_LABELS = {
+	'security-txt': {
+		policy: 'Vulnerability Disclosure Policy URLs',
+	},
+};
+
 const EMAIL_GEN_FIELDS_BY_TYPE = {
 	spf: ['senders', 'spfPolicy'],
-	dmarc: ['policy', 'rua', 'subdomainPolicy', 'pct', 'adkim', 'aspf', 'ruf', 'fo'],
+	dmarc: ['policy', 'rua'],
 	dkim: ['selector', 'keyType', 'publicKey'],
 	bimi: ['logoUrl', 'vmcUrl'],
 	'mta-sts': ['mxHosts', 'stsMode', 'stsMaxAge'],
+};
+
+const EMAIL_GEN_OPTIONAL_BY_TYPE = {
+	dmarc: ['subdomainPolicy', 'pct', 'adkim', 'aspf', 'fo', 'ruf'],
 };
 
 function cleanText(raw) {
@@ -853,7 +888,8 @@ function formatDescription(raw, { isBoolean = false } = {}) {
 	return s;
 }
 
-function labelForField(key) {
+function labelForField(key, toolId) {
+	if (toolId && TOOL_FIELD_LABELS[toolId]?.[key]) return TOOL_FIELD_LABELS[toolId][key];
 	if (FIELD_LABELS[key]) return FIELD_LABELS[key];
 	return key
 		.replace(/[-_]/g, ' ')
@@ -879,8 +915,8 @@ function sortByDisplayName(arr) {
 	);
 }
 
-function buildFieldProperty(key, prop, { required, isMultiline, displayOptions }) {
-	const displayName = labelForField(key);
+function buildFieldProperty(key, prop, { required, isMultiline, displayOptions, toolId }) {
+	const displayName = labelForField(key, toolId);
 	const isBoolean = prop.type === 'boolean';
 	const description = formatDescription(prop.description || `Input value for ${displayName}`, {
 		isBoolean,
@@ -933,11 +969,37 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions }
 		};
 	}
 
+	if ((prop.type === 'integer' || prop.type === 'number') && Array.isArray(prop.enum)) {
+		const options = [...prop.enum]
+			.sort((a, b) => Number(a) - Number(b))
+			.map((v) => ({
+				name: key === 'port' ? `Port ${v}` : String(v),
+				value: v,
+			}));
+		const def =
+			prop.default != null && prop.enum.includes(prop.default)
+				? prop.default
+				: options[0].value;
+		return {
+			...base,
+			type: 'options',
+			options,
+			default: def,
+			description,
+			routing: {
+				send: {
+					type: 'body',
+					property: `input.${key}`,
+				},
+			},
+		};
+	}
+
 	if (prop.type === 'integer' || prop.type === 'number') {
 		return {
 			...base,
 			type: 'number',
-			default: prop.default ?? prop.minimum ?? 0,
+			default: prop.default ?? PREFERRED_NUMERIC_DEFAULTS[key] ?? prop.minimum ?? 0,
 			...(prop.minimum != null || prop.maximum != null
 				? {
 						typeOptions: {
@@ -1251,6 +1313,7 @@ function buildEmailGenProperties(show, schema, multilineSet) {
 			required: true,
 			isMultiline: false,
 			displayOptions: { show },
+			toolId: 'email-generators',
 		}),
 	);
 	out.push(
@@ -1258,6 +1321,7 @@ function buildEmailGenProperties(show, schema, multilineSet) {
 			required: false,
 			isMultiline: false,
 			displayOptions: { show },
+			toolId: 'email-generators',
 		}),
 	);
 
@@ -1284,24 +1348,62 @@ function buildEmailGenProperties(show, schema, multilineSet) {
 					required: false,
 					isMultiline: multilineSet.has(k),
 					displayOptions: { show: typeShow },
+					toolId: 'email-generators',
 				}),
 			);
 		}
 	}
 
-	if (props.text) {
+	const typesWithOptional = new Set(Object.keys(EMAIL_GEN_OPTIONAL_BY_TYPE));
+	for (const [recordKind, optKeys] of Object.entries(EMAIL_GEN_OPTIONAL_BY_TYPE)) {
+		const optFields = optKeys
+			.filter((k) => props[k])
+			.map((k) =>
+				buildFieldProperty(k, props[k], {
+					required: false,
+					isMultiline: multilineSet.has(k),
+					displayOptions: undefined,
+					toolId: 'email-generators',
+				}),
+			);
+		if (props.text) {
+			optFields.push(
+				buildFieldProperty('text', props.text, {
+					required: false,
+					isMultiline: true,
+					displayOptions: undefined,
+					toolId: 'email-generators',
+				}),
+			);
+		}
+		if (optFields.length > 0) {
+			out.push({
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'collection',
+				placeholder: 'Add Field',
+				default: {},
+				displayOptions: { show: { ...show, type: [recordKind] } },
+				options: sortByDisplayName(optFields),
+			});
+		}
+	}
+
+	const otherTypes = Object.keys(EMAIL_GEN_FIELDS_BY_TYPE).filter((k) => !typesWithOptional.has(k));
+	if (props.text && otherTypes.length > 0) {
 		out.push({
 			displayName: 'Additional Fields',
 			name: 'additionalFields',
 			type: 'collection',
 			placeholder: 'Add Field',
 			default: {},
-			displayOptions: { show },
+			displayOptions: { show: { ...show, type: otherTypes } },
 			options: [
 				buildFieldProperty('text', props.text, {
 					required: false,
 					isMultiline: true,
 					displayOptions: undefined,
+					toolId: 'email-generators',
 				}),
 			],
 		});
@@ -1497,6 +1599,7 @@ async function main() {
 						required: reqSet.has(k),
 						isMultiline: multilineSet.has(k),
 						displayOptions: { show },
+						toolId: t.id,
 					}),
 				);
 			}
@@ -1508,6 +1611,7 @@ async function main() {
 							required: false,
 							isMultiline: multilineSet.has(k),
 							displayOptions: undefined,
+							toolId: t.id,
 						}),
 					),
 				);
