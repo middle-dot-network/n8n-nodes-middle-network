@@ -2,6 +2,13 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.5.3 (2026-12-07)
+
+- Added dedicated VM probe picker (`getVmProbeRegions` backed by `GET /v1/probes?features=raw-icmp`) for VM-only operations (`ping`, `traceroute`, `tcp-traceroute`, `mtr`, `mtu`) so serverless-only locations are no longer offered and cannot fail with `no-tool-probes`
+- Hardened array and multi-select routing expressions across all operations to safely accept both arrays and comma-separated strings from upstream n8n expressions without throwing `TypeError`
+- Added JSON string parsing fallback for `2xx` responses in `handleMiddleNetworkResponse`
+- Trimmed accidental whitespace or leading `Bearer ` prefix from pasted API keys in `MiddleNetworkApi` credentials
+
 ## 0.5.2 (2026-12-07)
 
 - Fixed **Generate Email Auth Record** (`email-generators`) DMARC mode so optional tuning fields (`subdomainPolicy`, `pct`, `adkim`, `aspf`, `fo`, `ruf`) live under **Additional Fields** (with `pct` defaulting to `100` instead of `1`) rather than silently emitting `sp=none; pct=1` on default records

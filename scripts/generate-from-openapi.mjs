@@ -20,6 +20,17 @@ const CODEX_FILE = path.join(ROOT, 'nodes', 'MiddleNetwork', 'MiddleNetwork.node
 // High-level domain terms kept alongside per-tool aliases in MiddleNetwork.node.json.
 const BASE_ALIASES = ['Network', 'Email Deliverability'];
 
+// Tools that only execute on VM probes (raw ICMP / traceroute / MTR / MTU) and should only offer VM probe locations.
+const VM_ONLY_TOOLS = new Set(['ping', 'traceroute', 'tcp-traceroute', 'mtr', 'mtu']);
+
+// Safe routing value expressions that handle both arrays and comma-separated strings from upstream n8n expressions.
+const CSV_QUERY_EXPR =
+	'={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).join(",") || undefined) : ($value ? String($value).split(",").map((item) => item.trim()).filter(Boolean).join(",") || undefined : undefined)}}';
+const STRING_ARRAY_BODY_EXPR =
+	'={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(",").map((item) => item.trim()).filter(Boolean).length ? String($value).split(",").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}';
+const NUMBER_ARRAY_BODY_EXPR =
+	'={{Array.isArray($value) ? ($value.map((item) => Number(item)).filter((n) => Number.isFinite(n)).length ? $value.map((item) => Number(item)).filter((n) => Number.isFinite(n)) : undefined) : ($value ? (String($value).split(",").map((item) => Number(item.trim())).filter((n) => Number.isFinite(n)).length ? String($value).split(",").map((item) => Number(item.trim())).filter((n) => Number.isFinite(n)) : undefined) : undefined)}}';
+
 // Browser-session or redundant tools that are not meaningful inside headless n8n workflows:
 // - browser-net, dns-leak: require an interactive browser session
 // - my-ip: returns the n8n runner's single-stack egress IP rather than a target or end-user IP
@@ -564,7 +575,7 @@ const REFERENCE_OPS = [
 					send: {
 						type: 'query',
 						property: 'regions',
-						value: '={{$value.length ? $value.join(",") : undefined}}',
+						value: CSV_QUERY_EXPR,
 					},
 				},
 			},
@@ -586,7 +597,7 @@ const REFERENCE_OPS = [
 					send: {
 						type: 'query',
 						property: 'sections',
-						value: '={{$value.length ? $value.join(",") : undefined}}',
+						value: CSV_QUERY_EXPR,
 					},
 				},
 			},
@@ -631,7 +642,7 @@ const REFERENCE_OPS = [
 					send: {
 						type: 'query',
 						property: 'features',
-						value: '={{$value ? $value.split(",").map((item) => item.trim()).filter(Boolean).join(",") : undefined}}',
+						value: CSV_QUERY_EXPR,
 					},
 				},
 			},
@@ -679,7 +690,7 @@ const REFERENCE_OPS = [
 					send: {
 						type: 'query',
 						property: 'parts',
-						value: '={{$value.length ? $value.join(",") : undefined}}',
+						value: CSV_QUERY_EXPR,
 					},
 				},
 			},
@@ -934,21 +945,23 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions, 
 	};
 
 	if (key === 'regions' && prop.type === 'array') {
+		const isVmOnly = Boolean(toolId && VM_ONLY_TOOLS.has(toolId));
 		return {
 			...base,
 			displayName: 'Probe Region Names or IDs',
 			type: 'multiOptions',
 			typeOptions: {
-				loadOptionsMethod: 'getProbeRegions',
+				loadOptionsMethod: isVmOnly ? 'getVmProbeRegions' : 'getProbeRegions',
 			},
 			default: [],
-			description:
-				'Choose from the list, or specify canonical <country>-<city> IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+			description: isVmOnly
+				? 'Choose from available VM probe locations, or specify canonical <country>-<city> IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>'
+				: 'Choose from the list, or specify canonical <country>-<city> IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
 			routing: {
 				send: {
 					type: 'body',
 					property: 'input.regions',
-					value: '={{$value.length ? $value : undefined}}',
+					value: STRING_ARRAY_BODY_EXPR,
 				},
 			},
 		};
@@ -1064,7 +1077,7 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions, 
 				send: {
 					type: 'body',
 					property: `input.${key}`,
-					value: '={{$value.length ? $value : undefined}}',
+					value: STRING_ARRAY_BODY_EXPR,
 				},
 			},
 		};
@@ -1093,9 +1106,7 @@ function buildFieldProperty(key, prop, { required, isMultiline, displayOptions, 
 				send: {
 					type: 'body',
 					property: `input.${key}`,
-					value: isNumericArray
-						? '={{$value ? $value.split(",").map((item) => Number(item.trim())).filter((n) => Number.isFinite(n)) : undefined}}'
-						: '={{$value ? $value.split(",").map((item) => item.trim()).filter(Boolean) : undefined}}',
+					value: isNumericArray ? NUMBER_ARRAY_BODY_EXPR : STRING_ARRAY_BODY_EXPR,
 				},
 			},
 		};

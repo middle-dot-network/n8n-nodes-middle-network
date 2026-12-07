@@ -123,7 +123,17 @@ export async function handleMiddleNetworkResponse(
 		);
 	}
 
-	const payload = response.body;
+	let payload: unknown = response.body;
+	if (typeof payload === 'string') {
+		const trimmed = payload.trim();
+		if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+			try {
+				payload = JSON.parse(trimmed);
+			} catch {
+				// Keep raw string fallback when body is not valid JSON.
+			}
+		}
+	}
 	const pairedItem = items[0]?.pairedItem;
 
 	if (Array.isArray(payload)) {
