@@ -2,6 +2,13 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.5.2 (2026-12-07)
+
+- Fixed **Generate Email Auth Record** (`email-generators`) DMARC mode so optional tuning fields (`subdomainPolicy`, `pct`, `adkim`, `aspf`, `fo`, `ruf`) live under **Additional Fields** (with `pct` defaulting to `100` instead of `1`) rather than silently emitting `sp=none; pct=1` on default records
+- Fixed **Test SMTP & STARTTLS** (`smtp`) optional `port` field to render as a valid enum selector (`25`, `465`, `587`, `2525`) instead of a numeric field defaulting to invalid port `0`
+- Fixed **Decode & Build security.txt** (`security-txt`) field label for `policy` (`Vulnerability Disclosure Policy URLs` instead of `Domain Policy (p=)`)
+- Added optional `features` capability filter query parameter to **List Probe Locations** (`GET /v1/probes`)
+
 ## 0.5.1 (2026-12-07)
 
 - Added **IP Version** (`auto`, `ipv4`, `ipv6`) selection to **Check HTTP & Timing** (`http`), **Test Website Speed & Assets** (`web-speed`), **Run ICMP Ping** (`ping`), **Run TCP Ping** (`tcp-ping`), and **Check Open TCP Ports** (`port-check`) alongside **Check Global Geo-Blocking** (`geoblock`)

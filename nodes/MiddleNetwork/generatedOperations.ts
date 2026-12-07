@@ -2891,6 +2891,40 @@ export const middleNetworkProperties: INodeProperties[] = [
 		]
 	},
 	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"dns"
+				],
+				"operation": [
+					"list-probes"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Features",
+				"name": "features",
+				"type": "string",
+				"default": "",
+				"placeholder": "http-h3-quic, ipv6",
+				"description": "Optional comma-separated feature filter (for example http-h3-quic, ipv6, http-tls-details, raw-icmp). Returns only locations supporting every requested feature.",
+				"routing": {
+					"send": {
+						"type": "query",
+						"property": "features",
+						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean).join(\",\") : undefined}}"
+					}
+				}
+			}
+		]
+	},
+	{
 		"displayName": "Domain",
 		"name": "domain",
 		"displayOptions": {
@@ -4517,219 +4551,6 @@ export const middleNetworkProperties: INodeProperties[] = [
 		}
 	},
 	{
-		"displayName": "Subdomain Policy (sp=)",
-		"name": "subdomainPolicy",
-		"displayOptions": {
-			"show": {
-				"resource": [
-					"email"
-				],
-				"operation": [
-					"email-generators"
-				],
-				"type": [
-					"dmarc"
-				]
-			}
-		},
-		"type": "options",
-		"options": [
-			{
-				"name": "None",
-				"value": "none"
-			},
-			{
-				"name": "Quarantine",
-				"value": "quarantine"
-			},
-			{
-				"name": "Reject",
-				"value": "reject"
-			}
-		],
-		"default": "none",
-		"description": "DMARC: optional policy override for subdomains (sp=)",
-		"routing": {
-			"send": {
-				"type": "body",
-				"property": "input.subdomainPolicy"
-			}
-		}
-	},
-	{
-		"displayName": "Percentage (pct=)",
-		"name": "pct",
-		"displayOptions": {
-			"show": {
-				"resource": [
-					"email"
-				],
-				"operation": [
-					"email-generators"
-				],
-				"type": [
-					"dmarc"
-				]
-			}
-		},
-		"type": "number",
-		"default": 1,
-		"typeOptions": {
-			"minValue": 1,
-			"maxValue": 100
-		},
-		"description": "DMARC: percentage of failing messages to apply the policy to (pct=)",
-		"routing": {
-			"send": {
-				"type": "body",
-				"property": "input.pct"
-			}
-		}
-	},
-	{
-		"displayName": "DKIM Alignment (adkim=)",
-		"name": "adkim",
-		"displayOptions": {
-			"show": {
-				"resource": [
-					"email"
-				],
-				"operation": [
-					"email-generators"
-				],
-				"type": [
-					"dmarc"
-				]
-			}
-		},
-		"type": "options",
-		"options": [
-			{
-				"name": "Relaxed (r)",
-				"value": "r"
-			},
-			{
-				"name": "Strict (s)",
-				"value": "s"
-			}
-		],
-		"default": "r",
-		"description": "DMARC: DKIM alignment mode: r (relaxed) or s (strict)",
-		"routing": {
-			"send": {
-				"type": "body",
-				"property": "input.adkim"
-			}
-		}
-	},
-	{
-		"displayName": "SPF Alignment (aspf=)",
-		"name": "aspf",
-		"displayOptions": {
-			"show": {
-				"resource": [
-					"email"
-				],
-				"operation": [
-					"email-generators"
-				],
-				"type": [
-					"dmarc"
-				]
-			}
-		},
-		"type": "options",
-		"options": [
-			{
-				"name": "Relaxed (r)",
-				"value": "r"
-			},
-			{
-				"name": "Strict (s)",
-				"value": "s"
-			}
-		],
-		"default": "r",
-		"description": "DMARC: SPF alignment mode: r (relaxed) or s (strict)",
-		"routing": {
-			"send": {
-				"type": "body",
-				"property": "input.aspf"
-			}
-		}
-	},
-	{
-		"displayName": "Forensic Reports (ruf=)",
-		"name": "ruf",
-		"displayOptions": {
-			"show": {
-				"resource": [
-					"email"
-				],
-				"operation": [
-					"email-generators"
-				],
-				"type": [
-					"dmarc"
-				]
-			}
-		},
-		"type": "string",
-		"default": "",
-		"description": "DMARC: optional forensic/failure report email or mailto: URI (ruf=)",
-		"routing": {
-			"send": {
-				"type": "body",
-				"property": "input.ruf",
-				"value": "={{$value || undefined}}"
-			}
-		}
-	},
-	{
-		"displayName": "Failure Options (fo=)",
-		"name": "fo",
-		"displayOptions": {
-			"show": {
-				"resource": [
-					"email"
-				],
-				"operation": [
-					"email-generators"
-				],
-				"type": [
-					"dmarc"
-				]
-			}
-		},
-		"type": "options",
-		"options": [
-			{
-				"name": "All Mechanisms Failed (0)",
-				"value": "0"
-			},
-			{
-				"name": "Any Mechanism Failed (1)",
-				"value": "1"
-			},
-			{
-				"name": "DKIM Failed (d)",
-				"value": "d"
-			},
-			{
-				"name": "SPF Failed (s)",
-				"value": "s"
-			}
-		],
-		"default": "0",
-		"description": "DMARC: failure reporting trigger (fo=)",
-		"routing": {
-			"send": {
-				"type": "body",
-				"property": "input.fo"
-			}
-		}
-	},
-	{
 		"displayName": "DKIM Selector",
 		"name": "selector",
 		"displayOptions": {
@@ -4987,6 +4808,186 @@ export const middleNetworkProperties: INodeProperties[] = [
 				],
 				"operation": [
 					"email-generators"
+				],
+				"type": [
+					"dmarc"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "DKIM Alignment (adkim=)",
+				"name": "adkim",
+				"type": "options",
+				"options": [
+					{
+						"name": "Relaxed (r)",
+						"value": "r"
+					},
+					{
+						"name": "Strict (s)",
+						"value": "s"
+					}
+				],
+				"default": "r",
+				"description": "DMARC: DKIM alignment mode: r (relaxed) or s (strict)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.adkim"
+					}
+				}
+			},
+			{
+				"displayName": "Failure Options (fo=)",
+				"name": "fo",
+				"type": "options",
+				"options": [
+					{
+						"name": "All Mechanisms Failed (0)",
+						"value": "0"
+					},
+					{
+						"name": "Any Mechanism Failed (1)",
+						"value": "1"
+					},
+					{
+						"name": "DKIM Failed (d)",
+						"value": "d"
+					},
+					{
+						"name": "SPF Failed (s)",
+						"value": "s"
+					}
+				],
+				"default": "0",
+				"description": "DMARC: failure reporting trigger (fo=)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.fo"
+					}
+				}
+			},
+			{
+				"displayName": "Forensic Reports (ruf=)",
+				"name": "ruf",
+				"type": "string",
+				"default": "",
+				"description": "DMARC: optional forensic/failure report email or mailto: URI (ruf=)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ruf",
+						"value": "={{$value || undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Percentage (pct=)",
+				"name": "pct",
+				"type": "number",
+				"default": 100,
+				"typeOptions": {
+					"minValue": 1,
+					"maxValue": 100
+				},
+				"description": "DMARC: percentage of failing messages to apply the policy to (pct=)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.pct"
+					}
+				}
+			},
+			{
+				"displayName": "SPF Alignment (aspf=)",
+				"name": "aspf",
+				"type": "options",
+				"options": [
+					{
+						"name": "Relaxed (r)",
+						"value": "r"
+					},
+					{
+						"name": "Strict (s)",
+						"value": "s"
+					}
+				],
+				"default": "r",
+				"description": "DMARC: SPF alignment mode: r (relaxed) or s (strict)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.aspf"
+					}
+				}
+			},
+			{
+				"displayName": "Subdomain Policy (sp=)",
+				"name": "subdomainPolicy",
+				"type": "options",
+				"options": [
+					{
+						"name": "None",
+						"value": "none"
+					},
+					{
+						"name": "Quarantine",
+						"value": "quarantine"
+					},
+					{
+						"name": "Reject",
+						"value": "reject"
+					}
+				],
+				"default": "none",
+				"description": "DMARC: optional policy override for subdomains (sp=)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.subdomainPolicy"
+					}
+				}
+			},
+			{
+				"displayName": "Text",
+				"name": "text",
+				"type": "string",
+				"typeOptions": {
+					"rows": 5
+				},
+				"default": "",
+				"description": "Optional shorthand settings text (legacy/quick mode): spf senders and policy, or semicolon/newline key=value pairs. Structured fields above take precedence when provided.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.text",
+						"value": "={{$value || undefined}}"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"email-generators"
+				],
+				"type": [
+					"spf",
+					"dkim",
+					"bimi",
+					"mta-sts"
 				]
 			}
 		},
@@ -5139,8 +5140,26 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"displayName": "Port",
 				"name": "port",
-				"type": "number",
-				"default": 0,
+				"type": "options",
+				"options": [
+					{
+						"name": "Port 25",
+						"value": 25
+					},
+					{
+						"name": "Port 465",
+						"value": 465
+					},
+					{
+						"name": "Port 587",
+						"value": 587
+					},
+					{
+						"name": "Port 2525",
+						"value": 2525
+					}
+				],
+				"default": 25,
 				"description": "One port to test. Leave out for 25, 587 and 465.",
 				"routing": {
 					"send": {
@@ -6954,21 +6973,6 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
-				"displayName": "Domain Policy (p=)",
-				"name": "policy",
-				"type": "string",
-				"default": "",
-				"placeholder": "item1, item2",
-				"description": "Generator mode: optional HTTPS URL(s) to the vulnerability disclosure policy. Comma-separated list.",
-				"routing": {
-					"send": {
-						"type": "body",
-						"property": "input.policy",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
-					}
-				}
-			},
-			{
 				"displayName": "Expiry Days Ahead",
 				"name": "expiresDays",
 				"type": "number",
@@ -7054,6 +7058,21 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.hiring",
+						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+					}
+				}
+			},
+			{
+				"displayName": "Vulnerability Disclosure Policy URLs",
+				"name": "policy",
+				"type": "string",
+				"default": "",
+				"placeholder": "item1, item2",
+				"description": "Generator mode: optional HTTPS URL(s) to the vulnerability disclosure policy. Comma-separated list.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.policy",
 						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
 					}
 				}
