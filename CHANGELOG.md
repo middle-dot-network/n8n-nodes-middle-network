@@ -2,6 +2,12 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.5.1 (2026-12-07)
+
+- Added **IP Version** (`auto`, `ipv4`, `ipv6`) selection to **Check HTTP & Timing** (`http`), **Test Website Speed & Assets** (`web-speed`), **Run ICMP Ping** (`ping`), **Run TCP Ping** (`tcp-ping`), and **Check Open TCP Ports** (`port-check`) alongside **Check Global Geo-Blocking** (`geoblock`)
+- Added **Encode Base64URL** (`encode-base64url`) option to **Encode or Decode Text** (`encoders`)
+- Synced operation descriptions, metadata, and expanded probe `regions` limits (up to 256 selectors) with the latest OpenAPI spec (`tls` ML-KEM post-quantum key exchange & regional failover, `ct-logs` continuously updated CT index at 2 units, `domain-report` at 3 units, `protocols` live HTTP/3 QUIC & IPv6 reachability, and `web-bot-auth` RFC 9421 key directory validation)
+
 ## 0.5.0 (2026-12-06)
 
 - Expanded the node from 77 to **78 operations across 6 resources** by adding **Decode & Build security.txt** (`security-txt`) under **Website** for offline RFC 9116 / OpenPGP cleartext-signed / CSAF validation and generation

@@ -57,8 +57,8 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Check HTTP/2, HTTP/3 & TLS Support",
 				"value": "protocols",
-				"action": "Check HTTP/2, HTTP/3, TLS 1.3, and IPv6 support for a domain",
-				"description": "Check HTTP/2, HTTP/3 and IPv6 support",
+				"action": "Check HTTP/2, HTTP/3 (QUIC), TLS 1.3, and live IPv6 reachability for a domain",
+				"description": "Check HTTP/2, HTTP/3 (QUIC) and live IPv6 reachability",
 				"routing": {
 					"request": {
 						"method": "POST",
@@ -96,7 +96,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"name": "Decode Certificate or CSR",
 				"value": "cert-decoder",
 				"action": "Decode a PEM certificate or CSR",
-				"description": "Decode a PEM certificate, chain or CSR",
+				"description": "Decode a PEM certificate, chain or CSR locally in your browser",
 				"routing": {
 					"request": {
 						"method": "POST",
@@ -133,8 +133,8 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Inspect SSL / TLS Certificate",
 				"value": "tls",
-				"action": "Inspect live TLS certificate chain, protocol versions, and ciphers",
-				"description": "Check the certificate, chain, expiry and TLS versions",
+				"action": "Inspect live TLS certificate chain, protocol versions, ciphers, and ML-KEM post-quantum key exchange",
+				"description": "Check the certificate, chain, expiry, TLS versions and post-quantum key exchange",
 				"routing": {
 					"request": {
 						"method": "POST",
@@ -1457,7 +1457,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Check Web Bot Auth",
 				"value": "web-bot-auth",
-				"action": "Test how a URL handles signed RFC 9421 Web Bot Auth requests",
+				"action": "Validate a bot RFC 9421 Web Bot Auth key directory (/.well-known/http-message-signatures-directory)",
 				"description": "Check a bot's signed key directory, or test a signed request",
 				"routing": {
 					"request": {
@@ -2173,6 +2173,10 @@ export const middleNetworkProperties: INodeProperties[] = [
 					{
 						"name": "Encode Base64",
 						"value": "encode-base64"
+					},
+					{
+						"name": "Encode Base64URL",
+						"value": "encode-base64url"
 					},
 					{
 						"name": "Encode Hex",
@@ -5240,6 +5244,33 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
+				"displayName": "IP Address Family",
+				"name": "ipVersion",
+				"type": "options",
+				"options": [
+					{
+						"name": "Auto-Detect",
+						"value": "auto"
+					},
+					{
+						"name": "IPv4 Only (A)",
+						"value": "ipv4"
+					},
+					{
+						"name": "IPv6 Only (AAAA)",
+						"value": "ipv6"
+					}
+				],
+				"default": "auto",
+				"description": "IP address family to test over: auto (default: IPv4 with IPv6 fallback), ipv4 (A records only), or ipv6 (AAAA records only, routed through IPv6-capable probes)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ipVersion"
+					}
+				}
+			},
+			{
 				"displayName": "Ports",
 				"name": "ports",
 				"type": "string",
@@ -5724,6 +5755,33 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
+				"displayName": "IP Address Family",
+				"name": "ipVersion",
+				"type": "options",
+				"options": [
+					{
+						"name": "Auto-Detect",
+						"value": "auto"
+					},
+					{
+						"name": "IPv4 Only (A)",
+						"value": "ipv4"
+					},
+					{
+						"name": "IPv6 Only (AAAA)",
+						"value": "ipv6"
+					}
+				],
+				"default": "auto",
+				"description": "IP address family to test over: auto (default: IPv4 with IPv6 fallback), ipv4 (A records only), or ipv6 (AAAA records only, routed through IPv6-capable probes)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ipVersion"
+					}
+				}
+			},
+			{
 				"displayName": "Packet Count",
 				"name": "count",
 				"type": "number",
@@ -5862,6 +5920,33 @@ export const middleNetworkProperties: INodeProperties[] = [
 			}
 		},
 		"options": [
+			{
+				"displayName": "IP Address Family",
+				"name": "ipVersion",
+				"type": "options",
+				"options": [
+					{
+						"name": "Auto-Detect",
+						"value": "auto"
+					},
+					{
+						"name": "IPv4 Only (A)",
+						"value": "ipv4"
+					},
+					{
+						"name": "IPv6 Only (AAAA)",
+						"value": "ipv6"
+					}
+				],
+				"default": "auto",
+				"description": "IP address family to test over: auto (default: IPv4 with IPv6 fallback), ipv4 (A records only), or ipv6 (AAAA records only, routed through IPv6-capable probes)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ipVersion"
+					}
+				}
+			},
 			{
 				"displayName": "Packet Count",
 				"name": "count",
@@ -6529,6 +6614,33 @@ export const middleNetworkProperties: INodeProperties[] = [
 				}
 			},
 			{
+				"displayName": "IP Address Family",
+				"name": "ipVersion",
+				"type": "options",
+				"options": [
+					{
+						"name": "Auto-Detect",
+						"value": "auto"
+					},
+					{
+						"name": "IPv4 Only (A)",
+						"value": "ipv4"
+					},
+					{
+						"name": "IPv6 Only (AAAA)",
+						"value": "ipv6"
+					}
+				],
+				"default": "auto",
+				"description": "IP address family to test over: auto (default: IPv4 with IPv6 fallback), ipv4 (A records only), or ipv6 (AAAA records only, routed through IPv6-capable probes)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ipVersion"
+					}
+				}
+			},
+			{
 				"displayName": "Probe Region Names or IDs",
 				"name": "regions",
 				"type": "multiOptions",
@@ -7167,6 +7279,33 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.includeAssets"
+					}
+				}
+			},
+			{
+				"displayName": "IP Address Family",
+				"name": "ipVersion",
+				"type": "options",
+				"options": [
+					{
+						"name": "Auto-Detect",
+						"value": "auto"
+					},
+					{
+						"name": "IPv4 Only (A)",
+						"value": "ipv4"
+					},
+					{
+						"name": "IPv6 Only (AAAA)",
+						"value": "ipv6"
+					}
+				],
+				"default": "auto",
+				"description": "IP address family to test over: auto (default: IPv4 with IPv6 fallback), ipv4 (A records only), or ipv6 (AAAA records only, routed through IPv6-capable probes)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ipVersion"
 					}
 				}
 			},

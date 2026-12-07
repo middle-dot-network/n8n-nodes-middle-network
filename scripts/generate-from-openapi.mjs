@@ -67,13 +67,13 @@ const TOOL_META = {
 	protocols: {
 		resource: 'certificate',
 		name: 'Check HTTP/2, HTTP/3 & TLS Support',
-		action: 'Check HTTP/2, HTTP/3, TLS 1.3, and IPv6 support for a domain',
+		action: 'Check HTTP/2, HTTP/3 (QUIC), TLS 1.3, and live IPv6 reachability for a domain',
 		aliases: ['HTTP/2', 'HTTP/3', 'QUIC', 'TLS 1.3'],
 	},
 	tls: {
 		resource: 'certificate',
 		name: 'Inspect SSL / TLS Certificate',
-		action: 'Inspect live TLS certificate chain, protocol versions, and ciphers',
+		action: 'Inspect live TLS certificate chain, protocol versions, ciphers, and ML-KEM post-quantum key exchange',
 		aliases: ['SSL Certificate', 'TLS Expiry', 'Cipher Suite'],
 	},
 
@@ -508,7 +508,7 @@ const TOOL_META = {
 	'web-bot-auth': {
 		resource: 'website',
 		name: 'Check Web Bot Auth',
-		action: 'Test how a URL handles signed RFC 9421 Web Bot Auth requests',
+		action: 'Validate a bot RFC 9421 Web Bot Auth key directory (/.well-known/http-message-signatures-directory)',
 		aliases: ['Web Bot Auth', 'RFC 9421'],
 	},
 	'web-speed': {
@@ -712,6 +712,7 @@ const ENUM_LABELS = {
 	hex: 'Decode Hex',
 	encode: 'Encode All Formats',
 	'encode-base64': 'Encode Base64',
+	'encode-base64url': 'Encode Base64URL',
 	'encode-url': 'Encode URL',
 	'encode-hex': 'Encode Hex',
 	'-all': 'Hard Fail (-all)',
