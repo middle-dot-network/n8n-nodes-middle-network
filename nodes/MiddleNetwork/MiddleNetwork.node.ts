@@ -28,6 +28,60 @@ const CONTINENT_NAMES: Record<string, string> = {
 	SA: 'South America',
 };
 
+async function loadProbeRegions(
+	context: ILoadOptionsFunctions,
+	opts: { features?: string; label: string },
+): Promise<INodePropertyOptions[]> {
+	const options: INodePropertyOptions[] = [
+		{
+			name: 'All Locations (All)',
+			value: 'all',
+			description: `Test from every available ${opts.label} (within your plan tier cap)`,
+		},
+	];
+
+	try {
+		const response = (await context.helpers.httpRequest({
+			method: 'GET',
+			url: opts.features
+				? `https://api.middle.network/v1/probes?features=${encodeURIComponent(opts.features)}`
+				: 'https://api.middle.network/v1/probes',
+			json: true,
+		})) as ProbesResponse;
+
+		const probes = Array.isArray(response?.probes) ? response.probes : [];
+		const continents = [...new Set(probes.map((p) => p.continent).filter(Boolean) as string[])].sort();
+
+		for (const code of continents) {
+			const label = CONTINENT_NAMES[code] || code;
+			options.push({
+				name: `Region: ${label} (@${code})`,
+				value: `@${code}`,
+				description: `All ${opts.label}s in ${label}`,
+			});
+		}
+
+		const sortedProbes = [...probes].sort((a, b) =>
+			`${a.city || a.id} ${a.id}`.localeCompare(`${b.city || b.id} ${b.id}`, 'en', {
+				sensitivity: 'base',
+			}),
+		);
+
+		for (const p of sortedProbes) {
+			const place = p.city ? `${p.city}${p.country ? ` (${p.country})` : ''}` : p.id;
+			options.push({
+				name: `${place} - ${p.id}`,
+				value: p.id,
+				description: opts.features ? 'VM probe location' : 'Global probe location',
+			});
+		}
+	} catch {
+		// If probe discovery is temporarily unreachable, keep the All Locations option available.
+	}
+
+	return options;
+}
+
 export class MiddleNetwork implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'middle.network',
@@ -66,52 +120,10 @@ export class MiddleNetwork implements INodeType {
 	methods = {
 		loadOptions: {
 			async getProbeRegions(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-				const options: INodePropertyOptions[] = [
-					{
-						name: 'All Locations (All)',
-						value: 'all',
-						description: 'Test from every available probe location (within your plan tier cap)',
-					},
-				];
-
-				try {
-					const response = (await this.helpers.httpRequest({
-						method: 'GET',
-						url: 'https://api.middle.network/v1/probes',
-						json: true,
-					})) as ProbesResponse;
-
-					const probes = Array.isArray(response?.probes) ? response.probes : [];
-					const continents = [...new Set(probes.map((p) => p.continent).filter(Boolean) as string[])].sort();
-
-					for (const code of continents) {
-						const label = CONTINENT_NAMES[code] || code;
-						options.push({
-							name: `Region: ${label} (@${code})`,
-							value: `@${code}`,
-							description: `All probe locations in ${label}`,
-						});
-					}
-
-					const sortedProbes = [...probes].sort((a, b) =>
-						`${a.city || a.id} ${a.id}`.localeCompare(`${b.city || b.id} ${b.id}`, 'en', {
-							sensitivity: 'base',
-						}),
-					);
-
-					for (const p of sortedProbes) {
-						const place = p.city ? `${p.city}${p.country ? ` (${p.country})` : ''}` : p.id;
-						options.push({
-							name: `${place} - ${p.id}`,
-							value: p.id,
-							description: 'Global probe location',
-						});
-					}
-				} catch {
-					// If probe discovery is temporarily unreachable, keep the All Locations option available.
-				}
-
-				return options;
+				return loadProbeRegions(this, { label: 'probe location' });
+			},
+			async getVmProbeRegions(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				return loadProbeRegions(this, { features: 'raw-icmp', label: 'VM probe location' });
 			},
 		},
 	};

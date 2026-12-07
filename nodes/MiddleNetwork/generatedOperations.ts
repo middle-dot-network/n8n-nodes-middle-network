@@ -1760,7 +1760,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -2406,7 +2406,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -2490,7 +2490,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.resolvers",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -2618,7 +2618,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -2702,7 +2702,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.resolvers",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -2918,7 +2918,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "query",
 						"property": "features",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean).join(\",\") : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).join(\",\") || undefined) : ($value ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean).join(\",\") || undefined : undefined)}}"
 					}
 				}
 			}
@@ -3101,7 +3101,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.types",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -3631,7 +3631,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -3715,7 +3715,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.resolvers",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -4435,7 +4435,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			"send": {
 				"type": "body",
 				"property": "input.senders",
-				"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+				"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 			}
 		}
 	},
@@ -4721,7 +4721,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			"send": {
 				"type": "body",
 				"property": "input.mxHosts",
-				"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+				"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 			}
 		}
 	},
@@ -5317,7 +5317,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -5512,7 +5512,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "query",
 						"property": "parts",
-						"value": "={{$value.length ? $value.join(\",\") : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).join(\",\") || undefined) : ($value ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean).join(\",\") || undefined : undefined)}}"
 					}
 				}
 			}
@@ -5573,7 +5573,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "query",
 						"property": "regions",
-						"value": "={{$value.length ? $value.join(\",\") : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).join(\",\") || undefined) : ($value ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean).join(\",\") || undefined : undefined)}}"
 					}
 				}
 			},
@@ -5613,7 +5613,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "query",
 						"property": "sections",
-						"value": "={{$value.length ? $value.join(\",\") : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).join(\",\") || undefined) : ($value ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean).join(\",\") || undefined : undefined)}}"
 					}
 				}
 			},
@@ -5689,7 +5689,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -5725,7 +5725,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.parts",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -5822,15 +5822,15 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"name": "regions",
 				"type": "multiOptions",
 				"typeOptions": {
-					"loadOptionsMethod": "getProbeRegions"
+					"loadOptionsMethod": "getVmProbeRegions"
 				},
 				"default": [],
-				"description": "Choose from the list, or specify canonical <country>-<city> IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"description": "Choose from available VM probe locations, or specify canonical <country>-<city> IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
 				"routing": {
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -5883,15 +5883,15 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"name": "regions",
 				"type": "multiOptions",
 				"typeOptions": {
-					"loadOptionsMethod": "getProbeRegions"
+					"loadOptionsMethod": "getVmProbeRegions"
 				},
 				"default": [],
-				"description": "Choose from the list, or specify canonical <country>-<city> IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"description": "Choose from available VM probe locations, or specify canonical <country>-<city> IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
 				"routing": {
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -6013,7 +6013,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -6083,15 +6083,15 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"name": "regions",
 				"type": "multiOptions",
 				"typeOptions": {
-					"loadOptionsMethod": "getProbeRegions"
+					"loadOptionsMethod": "getVmProbeRegions"
 				},
 				"default": [],
-				"description": "Choose from the list, or specify canonical <country>-<city> IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"description": "Choose from available VM probe locations, or specify canonical <country>-<city> IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
 				"routing": {
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -6171,15 +6171,15 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"name": "regions",
 				"type": "multiOptions",
 				"typeOptions": {
-					"loadOptionsMethod": "getProbeRegions"
+					"loadOptionsMethod": "getVmProbeRegions"
 				},
 				"default": [],
-				"description": "Choose from the list, or specify canonical <country>-<city> IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"description": "Choose from available VM probe locations, or specify canonical <country>-<city> IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
 				"routing": {
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -6257,15 +6257,15 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"name": "regions",
 				"type": "multiOptions",
 				"typeOptions": {
-					"loadOptionsMethod": "getProbeRegions"
+					"loadOptionsMethod": "getVmProbeRegions"
 				},
 				"default": [],
-				"description": "Choose from the list, or specify canonical <country>-<city> IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
+				"description": "Choose from available VM probe locations, or specify canonical <country>-<city> IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>",
 				"routing": {
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -6522,7 +6522,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -6672,7 +6672,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -6847,7 +6847,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -6909,7 +6909,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.acknowledgments",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -6924,7 +6924,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.canonical",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -6953,7 +6953,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.csaf",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -7014,7 +7014,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.encryption",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -7043,7 +7043,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.contacts",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -7058,7 +7058,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.hiring",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -7073,7 +7073,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.policy",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -7225,7 +7225,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.bots",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},
@@ -7240,7 +7240,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.testUrls",
-						"value": "={{$value ? $value.split(\",\").map((item) => item.trim()).filter(Boolean) : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			}
@@ -7341,7 +7341,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"send": {
 						"type": "body",
 						"property": "input.regions",
-						"value": "={{$value.length ? $value : undefined}}"
+						"value": "={{Array.isArray($value) ? ($value.map((item) => String(item).trim()).filter(Boolean).length ? $value.map((item) => String(item).trim()).filter(Boolean) : undefined) : ($value ? (String($value).split(\",\").map((item) => item.trim()).filter(Boolean).length ? String($value).split(\",\").map((item) => item.trim()).filter(Boolean) : undefined) : undefined)}}"
 					}
 				}
 			},

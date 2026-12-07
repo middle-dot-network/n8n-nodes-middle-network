@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-middle-network",
-	"version": "0.5.2",
+	"version": "0.5.3",
 	"description": "n8n community node for middle.network - 78 DNS, email auth (SPF/DKIM/DMARC/SMTP/DANE/DNSBL/reports), HTTP/TLS/PQC, website, bot verification, ping/traceroute, WHOIS/RDAP, ASN, and decoder operations",
 	"license": "MIT",
 	"homepage": "https://middle.network/developers/",
