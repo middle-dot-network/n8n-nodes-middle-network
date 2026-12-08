@@ -1,4 +1,4 @@
-# Publishes n8n-nodes-middle-network to npm with provenance on every version tag push.
+# Publishes n8n-nodes-middle-network to npm with provenance and creates a GitHub Release on every version tag push.
 
 name: Publish
 
@@ -11,12 +11,12 @@ on:
 
 jobs:
   publish:
-    name: Publish to npm
+    name: Publish to npm and GitHub Releases
     runs-on: ubuntu-latest
 
     permissions:
       id-token: write
-      contents: read
+      contents: write
 
     steps:
       - uses: actions/checkout@v4
@@ -43,3 +43,50 @@ jobs:
         env:
           NPM_CONFIG_ACCESS: public
           NPM_CONFIG_LOGLEVEL: verbose
+
+      - name: Extract changelog notes for GitHub Release
+        if: github.ref_type == 'tag'
+        id: release_notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          node --input-type=module <<'EOF'
+          import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+
+          const tag = process.env.TAG;
+          const version = tag.replace(/^v/, '');
+          const title = `v${version}`;
+          const lines = readFileSync('CHANGELOG.md', 'utf8').replace(/\r\n/g, '\n').split('\n');
+          const headerPrefix = `## ${version}`;
+          const startIdx = lines.findIndex((l) => l === headerPrefix || l.startsWith(`${headerPrefix} `));
+          let section = '';
+          if (startIdx !== -1) {
+            const body = [];
+            for (let i = startIdx + 1; i < lines.length; i += 1) {
+              if (lines[i].startsWith('## ')) break;
+              body.push(lines[i]);
+            }
+            section = body.join('\n').trim();
+          }
+          const npmLink = `Published to npm: https://www.npmjs.com/package/n8n-nodes-middle-network/v/${version}`;
+          const notes = section ? `${section}\n\n${npmLink}` : npmLink;
+
+          writeFileSync('/tmp/release-notes.md', `${notes}\n`, 'utf8');
+          appendFileSync(process.env.GITHUB_OUTPUT, `tag=${tag}\ntitle=${title}\nhas_section=${section ? 'true' : 'false'}\n`);
+          EOF
+
+      - name: Create or update GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release_notes.outputs.tag }}
+          TITLE: ${{ steps.release_notes.outputs.title }}
+          HAS_SECTION: ${{ steps.release_notes.outputs.has_section }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file /tmp/release-notes.md
+          elif [ "$HAS_SECTION" = "true" ]; then
+            gh release create "$TAG" --title "$TITLE" --notes-file /tmp/release-notes.md
+          else
+            gh release create "$TAG" --title "$TITLE" --notes "$(cat /tmp/release-notes.md)" --generate-notes
+          fi
