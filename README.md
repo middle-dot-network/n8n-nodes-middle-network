@@ -1,6 +1,6 @@
 # n8n-nodes-middle-network
 
-Official [n8n](https://n8n.io/) community node for [middle.network](https://middle.network/) - DNS (including 100+ DNS filter blocklists and RFC 8914 EDE), email authentication (SPF, DKIM, DMARC, MTA-STS, DANE, SMTP, blacklists, DMARC/TLS-RPT reports), HTTP/TLS & Post-Quantum Cryptography (PQC) readiness, website & Favicon in Search checks, bot verification, global ping/traceroute/MTR, WHOIS/RDAP, ASN, certificate transparency, and network decoder checks, with both plain-English and technical results.
+Official [n8n](https://n8n.io/) community node for [middle.network](https://middle.network/) - Domain Name System (DNS, DNSSEC, 100+ DNS filter blocklists, RFC 8914 Extended DNS Errors, subdomain takeover), email deliverability and authentication (SPF, DKIM, DMARC, BIMI, MTA-STS, TLS-RPT, DANE, SMTP, DNSBL/RBL spam blacklists, DMARC RUA and TLS-RPT reports), SSL/TLS & Post-Quantum Cryptography (PQC / quantum-safe ML-KEM / CycloneDX 1.6 CBOM) readiness, website uptime, geo-blocking, page speed / TTFB, security headers (HSTS/CSP), Favicon in Search, bot verification, global ping/traceroute/MTR/Path MTU, WHOIS/RDAP, BGP/ASN/RPKI, GeoIP, Certificate Transparency, and CIDR/Punycode/JWT network decoder checks, with both plain-English and technical results.
 
 Works in standard n8n workflows and as an **AI Agent tool** (`usableAsTool: true`).
 

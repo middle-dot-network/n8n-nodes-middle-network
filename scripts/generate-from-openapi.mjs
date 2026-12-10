@@ -72,8 +72,8 @@ const TOOL_META = {
 	'pqc-readiness': {
 		resource: 'certificate',
 		name: 'Check Post-Quantum Cryptography (PQC) Readiness',
-		action: 'Audit TLS 1.3 ML-KEM post-quantum readiness, mail STARTTLS, and CycloneDX 1.6 CBOM',
-		aliases: ['PQC', 'Post-Quantum', 'ML-KEM', 'Kyber', 'CBOM', 'CNSA 2.0'],
+		action: 'Audit Post-Quantum Cryptography (PQC / quantum-safe) TLS 1.3 ML-KEM readiness, mail STARTTLS, and CycloneDX 1.6 Cryptographic Bill of Materials (CBOM)',
+		aliases: ['PQC', 'Post-Quantum', 'Post-Quantum Cryptography', 'Quantum-Safe', 'Quantum-Resistant', 'ML-KEM', 'Kyber', 'CBOM', 'Cryptographic Bill of Materials', 'CNSA 2.0'],
 	},
 	protocols: {
 		resource: 'certificate',
@@ -92,9 +92,9 @@ const TOOL_META = {
 	encoders: {
 		resource: 'converter',
 		name: 'Encode or Decode Text',
-		action: 'Encode or decode Base64, URL, Hex, or JWT text',
+		action: 'Encode or decode Base64, Base64URL, URL, Hex, or JSON Web Token (JWT) text',
 		multiline: ['text'],
-		aliases: ['Base64', 'JWT', 'Hex', 'URL Encode'],
+		aliases: ['Base64', 'Base64URL', 'JWT', 'JSON Web Token', 'Hex', 'URL Encode'],
 	},
 	'ip-convert': {
 		resource: 'converter',
@@ -117,14 +117,14 @@ const TOOL_META = {
 	punycode: {
 		resource: 'converter',
 		name: 'Convert Punycode / IDN',
-		action: 'Convert between Unicode domain names and Punycode',
-		aliases: ['Punycode', 'IDN'],
+		action: 'Convert between Unicode Internationalised Domain Names (IDN) and Punycode with homograph spoofing checks',
+		aliases: ['Punycode', 'IDN', 'Internationalised Domain Name', 'Homograph'],
 	},
 	subnet: {
 		resource: 'converter',
 		name: 'Calculate Subnet / CIDR',
-		action: 'Calculate subnet masks, ranges, and usable hosts for a CIDR block',
-		aliases: ['Subnet', 'CIDR', 'Netmask'],
+		action: 'Calculate subnet masks, ranges, and usable hosts for a CIDR (Classless Inter-Domain Routing) block',
+		aliases: ['Subnet', 'CIDR', 'Classless Inter-Domain Routing', 'Netmask'],
 	},
 	'time-convert': {
 		resource: 'converter',
@@ -162,13 +162,13 @@ const TOOL_META = {
 		resource: 'dns',
 		name: 'Look Up All DNS Records',
 		action: 'Look up all DNS records for a domain',
-		aliases: ['DNS', 'nslookup', 'dig', 'CNAME', 'TXT', 'CAA', 'SRV'],
+		aliases: ['DNS', 'Domain Name System', 'Extended DNS Errors', 'EDE', 'RFC 8914', 'nslookup', 'dig', 'CNAME', 'TXT', 'CAA', 'SRV'],
 	},
 	'dns-propagation': {
 		resource: 'dns',
 		name: 'Check DNS Propagation',
-		action: 'Check global DNS propagation for a domain',
-		aliases: ['Propagation'],
+		action: 'Check global DNS propagation and Geo-DNS consensus for a domain',
+		aliases: ['Propagation', 'DNS Propagation', 'Geo-DNS'],
 	},
 	'dns-record': {
 		resource: 'dns',
@@ -185,8 +185,8 @@ const TOOL_META = {
 	dnssec: {
 		resource: 'dns',
 		name: 'Validate DNSSEC',
-		action: 'Validate DNSSEC chain and signatures for a domain',
-		aliases: ['DNSSEC', 'DNSKEY', 'DS'],
+		action: 'Validate DNSSEC (Domain Name System Security Extensions) chain and signatures for a domain',
+		aliases: ['DNSSEC', 'Domain Name System Security Extensions', 'DNSKEY', 'DS'],
 	},
 	'reverse-dns': {
 		resource: 'dns',
@@ -197,8 +197,8 @@ const TOOL_META = {
 	subdomains: {
 		resource: 'dns',
 		name: 'Find Subdomains',
-		action: 'Find discovered subdomains for a domain',
-		aliases: ['Subdomain'],
+		action: 'Discover live subdomains and flag dangling CNAME subdomain takeover risks for a domain',
+		aliases: ['Subdomain', 'Subdomain Takeover', 'Dangling CNAME', 'Shadow IT'],
 	},
 	'zone-format': {
 		resource: 'dns',
@@ -221,8 +221,8 @@ const TOOL_META = {
 	bimi: {
 		resource: 'email',
 		name: 'Check BIMI',
-		action: 'Check BIMI brand indicator records for a domain',
-		aliases: ['BIMI', 'VMC'],
+		action: 'Check BIMI (Brand Indicators for Message Identification) records and VMC/CMC logo for a domain',
+		aliases: ['BIMI', 'Brand Indicators for Message Identification', 'VMC', 'CMC'],
 	},
 	blacklist: {
 		resource: 'email',
@@ -239,20 +239,20 @@ const TOOL_META = {
 	dane: {
 		resource: 'email',
 		name: 'Check DANE / TLSA',
-		action: 'Check DANE TLSA records and mail server certificate match',
-		aliases: ['DANE', 'TLSA'],
+		action: 'Check DANE (DNS-Based Authentication of Named Entities) TLSA records and mail server certificate match',
+		aliases: ['DANE', 'DNS-Based Authentication of Named Entities', 'TLSA'],
 	},
 	dkim: {
 		resource: 'email',
 		name: 'Check DKIM',
-		action: 'Check DKIM signing keys for a domain',
-		aliases: ['DKIM', 'DomainKeys'],
+		action: 'Check DKIM (DomainKeys Identified Mail) signing keys for a domain',
+		aliases: ['DKIM', 'DomainKeys', 'DomainKeys Identified Mail'],
 	},
 	dmarc: {
 		resource: 'email',
 		name: 'Check DMARC',
-		action: 'Check the DMARC policy for a domain',
-		aliases: ['DMARC'],
+		action: 'Check the DMARC (Domain-based Message Authentication) policy for a domain',
+		aliases: ['DMARC', 'Domain-based Message Authentication'],
 	},
 	'dmarc-reports': {
 		resource: 'email',
@@ -286,8 +286,8 @@ const TOOL_META = {
 	'mta-sts': {
 		resource: 'email',
 		name: 'Check MTA-STS',
-		action: 'Check MTA-STS encryption policy for a domain',
-		aliases: ['MTA-STS', 'SMTP TLS'],
+		action: 'Check MTA-STS (Mail Transfer Agent Strict Transport Security) encryption policy for a domain',
+		aliases: ['MTA-STS', 'Mail Transfer Agent Strict Transport Security', 'SMTP TLS'],
 	},
 	mx: {
 		resource: 'email',
@@ -304,14 +304,14 @@ const TOOL_META = {
 	spf: {
 		resource: 'email',
 		name: 'Check SPF',
-		action: 'Check the SPF record and lookup count for a domain',
+		action: 'Check the SPF (Sender Policy Framework) record and lookup count for a domain',
 		aliases: ['SPF', 'Sender Policy Framework'],
 	},
 	'tls-rpt': {
 		resource: 'email',
 		name: 'Check TLS-RPT',
 		action: 'Check the SMTP TLS reporting (TLS-RPT) record for a domain',
-		aliases: ['TLS-RPT', 'TLSRPT'],
+		aliases: ['TLS-RPT', 'TLSRPT', 'SMTP TLS Reporting'],
 	},
 	'tls-rpt-reports': {
 		resource: 'email',
@@ -326,8 +326,8 @@ const TOOL_META = {
 	asn: {
 		resource: 'network',
 		name: 'Look Up BGP / ASN',
-		action: 'Look up BGP and ASN details for an IP or AS number',
-		aliases: ['ASN', 'BGP', 'RPKI', 'Peering', 'Autonomous System'],
+		action: 'Look up Border Gateway Protocol (BGP), Autonomous System Number (ASN), and RPKI details for an IP or AS number',
+		aliases: ['ASN', 'Autonomous System Number', 'BGP', 'Border Gateway Protocol', 'RPKI', 'Resource Public Key Infrastructure', 'Peering', 'Autonomous System'],
 	},
 	'bulk-ip': {
 		resource: 'network',
@@ -363,14 +363,14 @@ const TOOL_META = {
 	mtr: {
 		resource: 'network',
 		name: 'Run MTR Path Test',
-		action: 'Run a combined ping and traceroute (MTR) from global probes',
-		aliases: ['MTR', 'Packet Loss'],
+		action: 'Run a combined ping and traceroute (My Traceroute / MTR) from global probes',
+		aliases: ['MTR', 'My Traceroute', 'Packet Loss'],
 	},
 	mtu: {
 		resource: 'network',
 		name: 'Test Path MTU',
-		action: 'Measure path MTU and packet fragmentation to a host',
-		aliases: ['MTU', 'PMTU'],
+		action: 'Measure Path Maximum Transmission Unit (Path MTU / PMTUD) and packet fragmentation to a host',
+		aliases: ['MTU', 'PMTU', 'Path MTU', 'PMTUD', 'Maximum Transmission Unit'],
 	},
 	ping: {
 		resource: 'network',
@@ -411,8 +411,8 @@ const TOOL_META = {
 	whois: {
 		resource: 'network',
 		name: 'Look Up Domain WHOIS / RDAP',
-		action: 'Look up WHOIS and RDAP registration records for a domain',
-		aliases: ['WHOIS', 'RDAP', 'Registrar'],
+		action: 'Look up domain WHOIS and Registration Data Access Protocol (RDAP) registration records',
+		aliases: ['WHOIS', 'RDAP', 'Registration Data Access Protocol', 'Registrar'],
 	},
 	'whois-ip': {
 		resource: 'network',
@@ -450,8 +450,8 @@ const TOOL_META = {
 	geoblock: {
 		resource: 'website',
 		name: 'Check Global Geo-Blocking',
-		action: 'Check whether a URL is geo-blocked or behaves differently across regions',
-		aliases: ['Geoblock', 'WAF'],
+		action: 'Check whether a URL is geo-blocked, censored, or WAF-challenged across regions',
+		aliases: ['Geoblock', 'Geo-blocking', 'Censorship', 'Regional Access', 'WAF'],
 	},
 	'hostile-check': {
 		resource: 'website',
@@ -493,8 +493,8 @@ const TOOL_META = {
 	'security-headers': {
 		resource: 'website',
 		name: 'Grade Security Headers',
-		action: 'Check HSTS, CSP, X-Frame-Options, and other HTTP security headers',
-		aliases: ['Security Headers', 'HSTS', 'CSP'],
+		action: 'Check HSTS, Content Security Policy (CSP), X-Frame-Options, and other HTTP security headers',
+		aliases: ['Security Headers', 'HSTS', 'HTTP Strict Transport Security', 'CSP', 'Content Security Policy'],
 	},
 	'security-txt': {
 		resource: 'website',
@@ -525,8 +525,8 @@ const TOOL_META = {
 	'web-speed': {
 		resource: 'website',
 		name: 'Test Website Speed & Assets',
-		action: 'Measure global or regional HTTP/HTTPS phase timings, TTFB, compression, and asset weight',
-		aliases: ['Website Speed', 'Page Speed', 'Global Speed'],
+		action: 'Measure global or regional HTTP/HTTPS phase timings, Time to First Byte (TTFB), compression, and asset weight',
+		aliases: ['Website Speed', 'Page Speed', 'Global Speed', 'Time to First Byte'],
 	},
 };
 

@@ -76,7 +76,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Check Post-Quantum Cryptography (PQC) Readiness",
 				"value": "pqc-readiness",
-				"action": "Audit TLS 1.3 ML-KEM post-quantum readiness, mail STARTTLS, and CycloneDX 1.6 CBOM",
+				"action": "Audit Post-Quantum Cryptography (PQC / quantum-safe) TLS 1.3 ML-KEM readiness, mail STARTTLS, and CycloneDX 1.6 Cryptographic Bill of Materials (CBOM)",
 				"description": "Check post-quantum TLS (ML-KEM), ClientHello drops, mail encryption and export a CBOM",
 				"routing": {
 					"request": {
@@ -187,7 +187,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Calculate Subnet / CIDR",
 				"value": "subnet",
-				"action": "Calculate subnet masks, ranges, and usable hosts for a CIDR block",
+				"action": "Calculate subnet masks, ranges, and usable hosts for a CIDR (Classless Inter-Domain Routing) block",
 				"description": "Network, broadcast, range and host count for a CIDR",
 				"routing": {
 					"request": {
@@ -244,7 +244,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Convert Punycode / IDN",
 				"value": "punycode",
-				"action": "Convert between Unicode domain names and Punycode",
+				"action": "Convert between Unicode Internationalised Domain Names (IDN) and Punycode with homograph spoofing checks",
 				"description": "Convert international domains and spot look-alikes",
 				"routing": {
 					"request": {
@@ -282,7 +282,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Encode or Decode Text",
 				"value": "encoders",
-				"action": "Encode or decode Base64, URL, Hex, or JWT text",
+				"action": "Encode or decode Base64, Base64URL, URL, Hex, or JSON Web Token (JWT) text",
 				"description": "Decode Base64, URL encoding, hex and JWTs",
 				"routing": {
 					"request": {
@@ -393,7 +393,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Check DNS Propagation",
 				"value": "dns-propagation",
-				"action": "Check global DNS propagation for a domain",
+				"action": "Check global DNS propagation and Geo-DNS consensus for a domain",
 				"description": "See whether a DNS change has spread to resolvers",
 				"routing": {
 					"request": {
@@ -431,7 +431,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Find Subdomains",
 				"value": "subdomains",
-				"action": "Find discovered subdomains for a domain",
+				"action": "Discover live subdomains and flag dangling CNAME subdomain takeover risks for a domain",
 				"description": "Find live subdomains from certificate logs and common names",
 				"routing": {
 					"request": {
@@ -589,7 +589,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Validate DNSSEC",
 				"value": "dnssec",
-				"action": "Validate DNSSEC chain and signatures for a domain",
+				"action": "Validate DNSSEC (Domain Name System Security Extensions) chain and signatures for a domain",
 				"description": "Validate the DNSSEC chain of trust",
 				"routing": {
 					"request": {
@@ -697,7 +697,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Check BIMI",
 				"value": "bimi",
-				"action": "Check BIMI brand indicator records for a domain",
+				"action": "Check BIMI (Brand Indicators for Message Identification) records and VMC/CMC logo for a domain",
 				"description": "Check your brand logo record for inboxes",
 				"routing": {
 					"request": {
@@ -754,7 +754,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Check DANE / TLSA",
 				"value": "dane",
-				"action": "Check DANE TLSA records and mail server certificate match",
+				"action": "Check DANE (DNS-Based Authentication of Named Entities) TLSA records and mail server certificate match",
 				"description": "Check TLSA records for your mail servers",
 				"routing": {
 					"request": {
@@ -773,7 +773,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Check DKIM",
 				"value": "dkim",
-				"action": "Check DKIM signing keys for a domain",
+				"action": "Check DKIM (DomainKeys Identified Mail) signing keys for a domain",
 				"description": "Find DKIM keys and check their strength",
 				"routing": {
 					"request": {
@@ -792,7 +792,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Check DMARC",
 				"value": "dmarc",
-				"action": "Check the DMARC policy for a domain",
+				"action": "Check the DMARC (Domain-based Message Authentication) policy for a domain",
 				"description": "Read the DMARC policy and reporting setup",
 				"routing": {
 					"request": {
@@ -811,7 +811,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Check MTA-STS",
 				"value": "mta-sts",
-				"action": "Check MTA-STS encryption policy for a domain",
+				"action": "Check MTA-STS (Mail Transfer Agent Strict Transport Security) encryption policy for a domain",
 				"description": "Check encryption is enforced for incoming mail",
 				"routing": {
 					"request": {
@@ -830,7 +830,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Check SPF",
 				"value": "spf",
-				"action": "Check the SPF record and lookup count for a domain",
+				"action": "Check the SPF (Sender Policy Framework) record and lookup count for a domain",
 				"description": "Validate SPF and count the 10 DNS lookups",
 				"routing": {
 					"request": {
@@ -1020,7 +1020,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Look Up BGP / ASN",
 				"value": "asn",
-				"action": "Look up BGP and ASN details for an IP or AS number",
+				"action": "Look up Border Gateway Protocol (BGP), Autonomous System Number (ASN), and RPKI details for an IP or AS number",
 				"description": "A network's prefixes, upstreams, peers, exchanges and history",
 				"routing": {
 					"request": {
@@ -1058,7 +1058,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Look Up Domain WHOIS / RDAP",
 				"value": "whois",
-				"action": "Look up WHOIS and RDAP registration records for a domain",
+				"action": "Look up domain WHOIS and Registration Data Access Protocol (RDAP) registration records",
 				"description": "Registrar, dates, status and nameservers for a domain",
 				"routing": {
 					"request": {
@@ -1194,7 +1194,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Run MTR Path Test",
 				"value": "mtr",
-				"action": "Run a combined ping and traceroute (MTR) from global probes",
+				"action": "Run a combined ping and traceroute (My Traceroute / MTR) from global probes",
 				"description": "Traceroute plus loss and jitter at every hop",
 				"routing": {
 					"request": {
@@ -1289,7 +1289,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Test Path MTU",
 				"value": "mtu",
-				"action": "Measure path MTU and packet fragmentation to a host",
+				"action": "Measure Path Maximum Transmission Unit (Path MTU / PMTUD) and packet fragmentation to a host",
 				"description": "Find the largest packet that gets through",
 				"routing": {
 					"request": {
@@ -1381,7 +1381,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Check Global Geo-Blocking",
 				"value": "geoblock",
-				"action": "Check whether a URL is geo-blocked or behaves differently across regions",
+				"action": "Check whether a URL is geo-blocked, censored, or WAF-challenged across regions",
 				"description": "See which countries can open a URL and which are blocked",
 				"routing": {
 					"request": {
@@ -1536,7 +1536,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Grade Security Headers",
 				"value": "security-headers",
-				"action": "Check HSTS, CSP, X-Frame-Options, and other HTTP security headers",
+				"action": "Check HSTS, Content Security Policy (CSP), X-Frame-Options, and other HTTP security headers",
 				"description": "Grade a site's security headers from A to F",
 				"routing": {
 					"request": {
@@ -1593,7 +1593,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 			{
 				"name": "Test Website Speed & Assets",
 				"value": "web-speed",
-				"action": "Measure global or regional HTTP/HTTPS phase timings, TTFB, compression, and asset weight",
+				"action": "Measure global or regional HTTP/HTTPS phase timings, Time to First Byte (TTFB), compression, and asset weight",
 				"description": "Time a page load globally or from any location, and weigh its assets",
 				"routing": {
 					"request": {
@@ -5442,7 +5442,7 @@ export const middleNetworkProperties: INodeProperties[] = [
 		"type": "string",
 		"default": "",
 		"placeholder": "8.8.8.8",
-		"description": "An IPv4 or IPv6 address",
+		"description": "An IPv4 or IPv6 address, or a domain name (resolved via A, or AAAA if no A record exists)",
 		"routing": {
 			"send": {
 				"type": "body",

@@ -2,6 +2,10 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.5.4 (2026-12-10)
+
+- Expanded acronyms, full spelled-out names, and common task variations across the node description (`usableAsTool: true` for n8n AI Agents), operation actions, `MiddleNetwork.node.json` codex aliases (including `Post-Quantum Cryptography`, `Quantum-Safe`, `Cryptographic Bill of Materials`, `Domain Name System Security Extensions`, `Extended DNS Errors`, `Border Gateway Protocol`, `Registration Data Access Protocol`, `Content Security Policy`, `JSON Web Token`, `Subdomain Takeover`, `Dangling CNAME`, and `Time to First Byte`), `package.json` npm keywords, and `README.md`
+
 ## 0.5.3 (2026-12-07)
 
 - Added dedicated VM probe picker (`getVmProbeRegions` backed by `GET /v1/probes?features=raw-icmp`) for VM-only operations (`ping`, `traceroute`, `tcp-traceroute`, `mtr`, `mtu`) so serverless-only locations are no longer offered and cannot fail with `no-tool-probes`
