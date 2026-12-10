@@ -94,7 +94,7 @@ export class MiddleNetwork implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Run DNS, email authentication, HTTP/TLS, website, bot verification, ping/traceroute, WHOIS/RDAP, ASN, and network decoder checks with plain-English and technical results',
+			'Run Domain Name System (DNS/DNSSEC), email deliverability (SPF/DKIM/DMARC/BIMI/MTA-STS/DANE/DNSBL), SSL/TLS & Post-Quantum Cryptography (PQC/ML-KEM/CBOM), website uptime, geo-blocking, security headers, bot verification, ping/traceroute/MTR, WHOIS/RDAP, BGP/ASN/RPKI, GeoIP, Certificate Transparency, and CIDR/JWT decoder checks with plain-English and technical results',
 		defaults: {
 			name: 'middle.network',
 		},
