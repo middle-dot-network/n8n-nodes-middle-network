@@ -36,7 +36,13 @@ jobs:
           npm run build
 
       - name: Scan community package
-        run: npx --yes @n8n/scan-community-package .
+        run: |
+          set -o pipefail
+          npx --yes @n8n/scan-community-package@latest . 2>&1 | tee /tmp/scan-output.txt
+          if grep -Eq "lint warning" /tmp/scan-output.txt; then
+            echo "::error::@n8n/scan-community-package reported lint warnings that fail n8n community review"
+            exit 1
+          fi
 
       - name: Release
         run: npm run release
