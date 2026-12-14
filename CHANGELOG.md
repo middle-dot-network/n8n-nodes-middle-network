@@ -2,6 +2,10 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.5.5 (2026-12-15)
+
+- Shortened the `MiddleNetworkApi` credential `apiKey` inline `hint` to under 120 characters to satisfy `@n8n/community-nodes/hint-max-length` and moved the sign-in and verification details into `description`
+
 ## 0.5.4 (2026-12-10)
 
 - Expanded acronyms, full spelled-out names, and common task variations across the node description (`usableAsTool: true` for n8n AI Agents), operation actions, `MiddleNetwork.node.json` codex aliases (including `Post-Quantum Cryptography`, `Quantum-Safe`, `Cryptographic Bill of Materials`, `Domain Name System Security Extensions`, `Extended DNS Errors`, `Border Gateway Protocol`, `Registration Data Access Protocol`, `Content Security Policy`, `JSON Web Token`, `Subdomain Takeover`, `Dangling CNAME`, and `Time to First Byte`), `package.json` npm keywords, and `README.md`
