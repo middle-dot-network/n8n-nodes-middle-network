@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-middle-network",
-	"version": "0.5.5",
+	"version": "0.5.6",
 	"description": "n8n community node for middle.network - 78 Domain Name System (DNS/DNSSEC), email deliverability (SPF/DKIM/DMARC/BIMI/MTA-STS/SMTP/DANE/DNSBL/reports), SSL/TLS & Post-Quantum Cryptography (PQC/ML-KEM/CBOM), uptime, geo-blocking, bot verification, ping/traceroute/MTR, WHOIS/RDAP, BGP/ASN/RPKI, GeoIP, Certificate Transparency, and CIDR/JWT decoder operations",
 	"license": "MIT",
 	"homepage": "https://middle.network/developers/",
