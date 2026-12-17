@@ -4889,10 +4889,10 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"type": "number",
 				"default": 100,
 				"typeOptions": {
-					"minValue": 1,
+					"minValue": 0,
 					"maxValue": 100
 				},
-				"description": "DMARC: percentage of failing messages to apply the policy to (pct=)",
+				"description": "DMARC: percentage of failing messages to apply the policy to (pct=, 0 to 100)",
 				"routing": {
 					"send": {
 						"type": "body",
@@ -5879,6 +5879,33 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
+				"displayName": "IP Address Family",
+				"name": "ipVersion",
+				"type": "options",
+				"options": [
+					{
+						"name": "Auto-Detect",
+						"value": "auto"
+					},
+					{
+						"name": "IPv4 Only (A)",
+						"value": "ipv4"
+					},
+					{
+						"name": "IPv6 Only (AAAA)",
+						"value": "ipv6"
+					}
+				],
+				"default": "auto",
+				"description": "IP address family to test over: auto (default: IPv4 with IPv6 fallback), ipv4 (A records only), or ipv6 (AAAA records only, routed through IPv6-capable probes)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ipVersion"
+					}
+				}
+			},
+			{
 				"displayName": "Probe Region Names or IDs",
 				"name": "regions",
 				"type": "multiOptions",
@@ -6062,6 +6089,33 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
+				"displayName": "IP Address Family",
+				"name": "ipVersion",
+				"type": "options",
+				"options": [
+					{
+						"name": "Auto-Detect",
+						"value": "auto"
+					},
+					{
+						"name": "IPv4 Only (A)",
+						"value": "ipv4"
+					},
+					{
+						"name": "IPv6 Only (AAAA)",
+						"value": "ipv6"
+					}
+				],
+				"default": "auto",
+				"description": "IP address family to test over: auto (default: IPv4 with IPv6 fallback), ipv4 (A records only), or ipv6 (AAAA records only, routed through IPv6-capable probes)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ipVersion"
+					}
+				}
+			},
+			{
 				"displayName": "Port",
 				"name": "port",
 				"type": "number",
@@ -6140,6 +6194,33 @@ export const middleNetworkProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
+				"displayName": "IP Address Family",
+				"name": "ipVersion",
+				"type": "options",
+				"options": [
+					{
+						"name": "Auto-Detect",
+						"value": "auto"
+					},
+					{
+						"name": "IPv4 Only (A)",
+						"value": "ipv4"
+					},
+					{
+						"name": "IPv6 Only (AAAA)",
+						"value": "ipv6"
+					}
+				],
+				"default": "auto",
+				"description": "IP address family to test over: auto (default: IPv4 with IPv6 fallback), ipv4 (A records only), or ipv6 (AAAA records only, routed through IPv6-capable probes)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ipVersion"
+					}
+				}
+			},
+			{
 				"displayName": "Probe Mode",
 				"name": "mode",
 				"type": "options",
@@ -6211,6 +6292,52 @@ export const middleNetworkProperties: INodeProperties[] = [
 		}
 	},
 	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"network"
+				],
+				"operation": [
+					"port-scan"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "IP Address Family",
+				"name": "ipVersion",
+				"type": "options",
+				"options": [
+					{
+						"name": "Auto-Detect",
+						"value": "auto"
+					},
+					{
+						"name": "IPv4 Only (A)",
+						"value": "ipv4"
+					},
+					{
+						"name": "IPv6 Only (AAAA)",
+						"value": "ipv6"
+					}
+				],
+				"default": "auto",
+				"description": "IP address family to test over: auto (default: IPv4 with IPv6 fallback), ipv4 (A records only), or ipv6 (AAAA records only, routed through IPv6-capable probes)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ipVersion"
+					}
+				}
+			}
+		]
+	},
+	{
 		"displayName": "Target",
 		"name": "target",
 		"displayOptions": {
@@ -6252,6 +6379,33 @@ export const middleNetworkProperties: INodeProperties[] = [
 			}
 		},
 		"options": [
+			{
+				"displayName": "IP Address Family",
+				"name": "ipVersion",
+				"type": "options",
+				"options": [
+					{
+						"name": "Auto-Detect",
+						"value": "auto"
+					},
+					{
+						"name": "IPv4 Only (A)",
+						"value": "ipv4"
+					},
+					{
+						"name": "IPv6 Only (AAAA)",
+						"value": "ipv6"
+					}
+				],
+				"default": "auto",
+				"description": "IP address family to test over: auto (default: IPv4 with IPv6 fallback), ipv4 (A records only), or ipv6 (AAAA records only, routed through IPv6-capable probes)",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.ipVersion"
+					}
+				}
+			},
 			{
 				"displayName": "Probe Region Names or IDs",
 				"name": "regions",

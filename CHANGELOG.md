@@ -2,6 +2,11 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.5.6 (2026-12-17)
+
+- Added **IP Address Family** (`ipVersion`: `auto`, `ipv4`, `ipv6`) option to **Run Traceroute** (`traceroute`), **Run TCP Traceroute** (`tcp-traceroute`), **Run MTR Path Test** (`mtr`), **Scan Common Service Ports** (`port-scan`), and **Test Path MTU** (`mtu`)
+- Lowered **Generate Email Auth Record** (`email-generators`) DMARC `pct` minimum value from `1` to `0` (`0` to `100`, matching RFC 7489)
+
 ## 0.5.5 (2026-12-15)
 
 - Shortened the `MiddleNetworkApi` credential `apiKey` inline `hint` to under 120 characters to satisfy `@n8n/community-nodes/hint-max-length` and moved the sign-in and verification details into `description`
