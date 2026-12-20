@@ -1,4 +1,4 @@
-// Auto-generated from middle.network OpenAPI spec (0.1.0) - 78 operations.
+// Auto-generated from middle.network OpenAPI spec (0.1.0) - 79 operations.
 // Regenerate with: npm run generate
 import type { INodeProperties } from 'n8n-workflow';
 import {
@@ -760,6 +760,25 @@ export const middleNetworkProperties: INodeProperties[] = [
 					"request": {
 						"method": "POST",
 						"url": "/v1/tools/dane",
+						"returnFullResponse": true,
+						"ignoreHttpStatusErrors": true
+					},
+					"output": {
+						"postReceive": [
+							handleMiddleNetworkResponse
+						]
+					}
+				}
+			},
+			{
+				"name": "Check Disposable / Burner Email",
+				"value": "disposable-email",
+				"action": "Check whether an email address or domain is a disposable or burner inbox",
+				"description": "Detect throwaway, temporary, and burner-MX email domains",
+				"routing": {
+					"request": {
+						"method": "POST",
+						"url": "/v1/tools/disposable-email",
 						"returnFullResponse": true,
 						"ignoreHttpStatusErrors": true
 					},
@@ -4161,6 +4180,63 @@ export const middleNetworkProperties: INodeProperties[] = [
 				"property": "input.domain"
 			}
 		}
+	},
+	{
+		"displayName": "Target",
+		"name": "target",
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"disposable-email"
+				]
+			}
+		},
+		"required": true,
+		"type": "string",
+		"default": "",
+		"placeholder": "mailinator.com",
+		"description": "An email address (such as user@example.com) or a domain name (such as gzxmail1226.fa.fyi). When an email address is supplied, the local part before @ is stripped immediately and never stored or logged.",
+		"routing": {
+			"send": {
+				"type": "body",
+				"property": "input.target"
+			}
+		}
+	},
+	{
+		"displayName": "Additional Fields",
+		"name": "additionalFields",
+		"type": "collection",
+		"placeholder": "Add Field",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"email"
+				],
+				"operation": [
+					"disposable-email"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "CheckMx",
+				"name": "checkMx",
+				"type": "boolean",
+				"default": true,
+				"description": "Whether to resolve live MX records (and A/AAAA fallback) to detect custom-domain burner MX hosts, Null MX (RFC 7505), and NXDOMAIN. Set false for instant domain-list-only screening.",
+				"routing": {
+					"send": {
+						"type": "body",
+						"property": "input.checkMx"
+					}
+				}
+			}
+		]
 	},
 	{
 		"displayName": "Domain",

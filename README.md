@@ -1,6 +1,6 @@
 # n8n-nodes-middle-network
 
-Official [n8n](https://n8n.io/) community node for [middle.network](https://middle.network/) - Domain Name System (DNS, DNSSEC, 100+ DNS filter blocklists, RFC 8914 Extended DNS Errors, subdomain takeover), email deliverability and authentication (SPF, DKIM, DMARC, BIMI, MTA-STS, TLS-RPT, DANE, SMTP, DNSBL/RBL spam blacklists, DMARC RUA and TLS-RPT reports), SSL/TLS & Post-Quantum Cryptography (PQC / quantum-safe ML-KEM / CycloneDX 1.6 CBOM) readiness, website uptime, geo-blocking, page speed / TTFB, security headers (HSTS/CSP), Favicon in Search, bot verification, global ping/traceroute/MTR/Path MTU, WHOIS/RDAP, BGP/ASN/RPKI, GeoIP, Certificate Transparency, and CIDR/Punycode/JWT network decoder checks, with both plain-English and technical results.
+Official [n8n](https://n8n.io/) community node for [middle.network](https://middle.network/) - Domain Name System (DNS, DNSSEC, 100+ DNS filter blocklists, RFC 8914 Extended DNS Errors, subdomain takeover), email deliverability and authentication (SPF, DKIM, DMARC, BIMI, MTA-STS, TLS-RPT, DANE, SMTP, DNSBL/RBL spam blacklists, disposable & burner-MX email detection, DMARC RUA and TLS-RPT reports), SSL/TLS & Post-Quantum Cryptography (PQC / quantum-safe ML-KEM / CycloneDX 1.6 CBOM) readiness, website uptime, geo-blocking, page speed / TTFB, security headers (HSTS/CSP), Favicon in Search, bot verification, global ping/traceroute/MTR/Path MTU, WHOIS/RDAP, BGP/ASN/RPKI, GeoIP, Certificate Transparency, and CIDR/Punycode/JWT network decoder checks, with both plain-English and technical results.
 
 Works in standard n8n workflows and as an **AI Agent tool** (`usableAsTool: true`).
 
@@ -28,7 +28,7 @@ You can revoke or rotate keys anytime at [middle.network/account/api-keys](https
 2. Select **Install a community node**.
 3. Enter `n8n-nodes-middle-network`, accept the prompt, and click **Install**.
 
-## Operations (78 Tools Across 6 Resources)
+## Operations (79 Tools Across 6 Resources)
 
 Every operation works out of the box with a free self-serve API key and returns the consistent middle.network `ToolResult` JSON shape:
 
@@ -43,7 +43,7 @@ Every operation works out of the box with a free self-serve API key and returns 
 | **Certificate & TLS** | Check HTTP/2, HTTP/3 & TLS Support, Check Post-Quantum Cryptography (PQC) Readiness, Decode Certificate or CSR, Decode JA4 Fingerprint, Inspect SSL / TLS Certificate, Search Certificate Transparency Logs |
 | **Converter & Decoder** | Calculate Subnet / CIDR, Convert IP Address Format, Convert MAC to IPv6, Convert Punycode / IDN, Convert Timestamp or TTL, Encode or Decode Text, Look Up MAC Vendor, Look Up User-Agent |
 | **DNS** | Check DNS Blocklists (100+ Filter Lists), Check DNS Health, Check DNS Propagation, Compare Authoritative vs Cached, Find Subdomains, Format Zone File, List Probe Locations, Look Up All DNS Records, Look Up Reverse DNS (PTR), Look Up Single DNS Record, Pre-Check Zone on Nameserver, Test DNS Resolver Speed, Validate DNSSEC |
-| **Email** | Analyse DMARC Report (`.xml`, `.gz`, `.zip` binary or pasted XML), Analyse Email Headers, Analyse TLS-RPT Report (`.json`, `.gz`, `.zip` binary or pasted JSON), Check BIMI, Check Blacklists (DNSBL), Check Bulk Sender Compliance, Check DANE / TLSA, Check DKIM, Check DMARC, Check MTA-STS, Check SPF, Check TLS-RPT, Generate Email Auth Record, Get Domain Email Score, Look Up MX Records, Test SMTP & STARTTLS |
+| **Email** | Analyse DMARC Report (`.xml`, `.gz`, `.zip` binary or pasted XML), Analyse Email Headers, Analyse TLS-RPT Report (`.json`, `.gz`, `.zip` binary or pasted JSON), Check BIMI, Check Blacklists (DNSBL), Check Bulk Sender Compliance, Check DANE / TLSA, Check Disposable / Burner Email, Check DKIM, Check DMARC, Check MTA-STS, Check SPF, Check TLS-RPT, Generate Email Auth Record, Get Domain Email Score, Look Up MX Records, Test SMTP & STARTTLS |
 | **Network & Ownership** | Check Domain Age & Expiry, Check Domain Availability, Check Open TCP Ports, Look Up BGP / ASN, Look Up Bulk IPs, Look Up Domain WHOIS / RDAP, Look Up IP Geolocation, Look Up IP WHOIS / RDAP, Poll Pending ASN Parts, Run Domain Health Check, Run Domain Report, Run ICMP Ping, Run MTR Path Test, Run TCP Ping, Run TCP Traceroute, Run Traceroute, Scan Common Service Ports, Test Path MTU |
 | **Website** | Check Bot Operator Directory, Check Bulk Redirects, Check Favicon in Search, Check Global Geo-Blocking, Check HTTP & Timing, Check Meta Tags & Broken Links, Check robots.txt & Crawler Files, Check Web Bot Auth, Check Website Uptime, Decode & Build security.txt, Detect Website Technologies, Grade Security Headers, Scan for Hostile Payloads, Test & Lint robots.txt, Test Website Speed & Assets, Trace Redirect Chain, Validate XML Sitemap |
 

@@ -230,6 +230,12 @@ const TOOL_META = {
 		action: 'Check an IP address or domain against email blacklists',
 		aliases: ['Blacklist', 'Blocklist', 'DNSBL', 'RBL', 'Spamhaus', 'IP Reputation'],
 	},
+	'disposable-email': {
+		resource: 'email',
+		name: 'Check Disposable / Burner Email',
+		action: 'Check whether an email address or domain is a disposable or burner inbox',
+		aliases: ['Disposable Email', 'Burner Email', 'Temp Mail', 'Throwaway Email', 'Burner MX', 'Signup Fraud'],
+	},
 	'bulk-sender': {
 		resource: 'email',
 		name: 'Check Bulk Sender Compliance',
