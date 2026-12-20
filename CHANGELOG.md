@@ -2,6 +2,10 @@
 
 All notable changes to `n8n-nodes-middle-network` will be documented in this file.
 
+## 0.6.0 (2026-12-20)
+
+- Expanded the node from 78 to **79 operations across 6 resources** by adding **Check Disposable / Burner Email** (`disposable-email`) under **Email** for two-layer signup fraud screening (112k+ daily-refreshed disposable domain feeds + live MX burner-host rules + Null MX / NXDOMAIN deliverability + trusted privacy-relay allowlist, stripping email local parts before inspection)
+
 ## 0.5.6 (2026-12-17)
 
 - Added **IP Address Family** (`ipVersion`: `auto`, `ipv4`, `ipv6`) option to **Run Traceroute** (`traceroute`), **Run TCP Traceroute** (`tcp-traceroute`), **Run MTR Path Test** (`mtr`), **Scan Common Service Ports** (`port-scan`), and **Test Path MTU** (`mtu`)
